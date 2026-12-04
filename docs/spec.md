@@ -164,20 +164,20 @@ Model ข้างบนใช้ใน Phase 1–4 จากนั้นเพ�
 ## 4. แผนการพัฒนา
 
 ### Phase 1 — Foundation (วันที่ 1)
-- [ ] ตั้งโปรเจกต์ Next.js 16 (App Router) + TypeScript
-  - [ ] สร้างโปรเจกต์ด้วย pnpm
-  - [ ] ตั้งค่า Tailwind CSS v4 และ shadcn/ui
-- [ ] Prisma schema (Product, StockTransaction, enum TransactionType{IN,OUT})
-  - [ ] นิยาม model และ enum ตามหัวข้อ 2
-  - [ ] ตั้ง unique ที่ sku และ index ที่ productId
-- [ ] เชื่อมต่อ PostgreSQL + รัน migration ครั้งแรก
-  - [ ] ตั้ง `DATABASE_URL` ใน `.env` และมี `.env.example`
-  - [ ] รัน migration พร้อม CHECK constraint
-- [ ] Seed ข้อมูลตัวอย่าง SKU-1001 ถึง SKU-1007
-  - [ ] เขียน `prisma/seed.ts` ให้รันซ้ำได้
-  - [ ] มีสินค้าใกล้หมดอย่างน้อย 1 รายการ
-- [ ] วาง CLAUDE.md สมองของโปรเจกต์
-  - [ ] ระบุ stack คำสั่ง โครงสร้างโฟลเดอร์ และกฎความถูกต้องของสต็อก
+- [x] ตั้งโปรเจกต์ Next.js 16 (App Router) + TypeScript
+  - [x] สร้างโปรเจกต์ด้วย pnpm
+  - [x] ตั้งค่า Tailwind CSS v4 และ shadcn/ui
+- [x] Prisma schema (Product, StockTransaction, enum TransactionType{IN,OUT})
+  - [x] นิยาม model และ enum ตามหัวข้อ 2
+  - [x] ตั้ง unique ที่ sku และ index ที่ productId
+- [x] เชื่อมต่อ PostgreSQL + รัน migration ครั้งแรก
+  - [x] ตั้ง `DATABASE_URL` ใน `.env` และมี `.env.example`
+  - [x] รัน migration พร้อม CHECK constraint
+- [x] Seed ข้อมูลตัวอย่าง SKU-1001 ถึง SKU-1007
+  - [x] เขียน `prisma/seed.ts` ให้รันซ้ำได้
+  - [x] มีสินค้าใกล้หมดอย่างน้อย 1 รายการ
+- [x] วาง CLAUDE.md สมองของโปรเจกต์
+  - [x] ระบุ stack คำสั่ง โครงสร้างโฟลเดอร์ และกฎความถูกต้องของสต็อก
 
 ### Phase 2 — Core Features (วันที่ 2)
 - [ ] CRUD สินค้าครบวงจร (Create/Read/Update/Delete)
