@@ -1,0 +1,48 @@
+"use server"
+
+import { revalidatePath } from "next/cache"
+import { redirect } from "next/navigation"
+import { stockIn, stockOut } from "@/lib/stock"
+import {
+  readStockForm,
+  validateStock,
+  type StockFormErrors,
+  type StockFormValues,
+} from "@/lib/stock-validation"
+
+// หมายเหตุ: ยังไม่ตรวจสิทธิ์ จะเพิ่มใน Phase 4.5
+
+export type StockFormState = {
+  message?: string
+  errors?: StockFormErrors
+  values?: StockFormValues
+}
+
+async function submit(move: typeof stockIn, formData: FormData): Promise<StockFormState> {
+  const values = readStockForm(formData)
+  const validation = validateStock(values)
+  if (!validation.success) return { errors: validation.errors, values }
+
+  try {
+    const result = await move(validation.data)
+    if (!result.success) {
+      // ยอดบนหน้าจออาจเก่า ให้โหลดใหม่
+      revalidatePath("/stock", "layout")
+      return { message: result.message, values }
+    }
+  } catch (error) {
+    console.error(error)
+    return { message: "บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง", values }
+  }
+
+  revalidatePath("/products", "layout")
+  redirect(`/products/${validation.data.productId}`)
+}
+
+export async function stockInAction(_state: StockFormState, formData: FormData) {
+  return submit(stockIn, formData)
+}
+
+export async function stockOutAction(_state: StockFormState, formData: FormData) {
+  return submit(stockOut, formData)
+}

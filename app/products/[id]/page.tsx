@@ -53,8 +53,17 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[id]">, "para
           </div>
         ))}
       </dl>
-      <div className="flex gap-2">
-        <Link href={`/products/${product.id}/edit`} className={buttonVariants({ size: "lg" })}>
+      <div className="flex flex-wrap gap-2">
+        <Link href={`/stock/in?product=${product.id}`} className={buttonVariants({ size: "lg" })}>
+          รับเข้า
+        </Link>
+        <Link href={`/stock/out?product=${product.id}`} className={buttonVariants({ size: "lg" })}>
+          เบิกจ่าย
+        </Link>
+        <Link
+          href={`/products/${product.id}/edit`}
+          className={buttonVariants({ variant: "outline", size: "lg" })}
+        >
           แก้ไข
         </Link>
         <DeleteProductButton key={product.id} id={product.id} name={product.name} />

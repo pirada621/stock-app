@@ -27,13 +27,14 @@
 | `pnpm dev` | รันแอปตอนพัฒนา |
 | `pnpm build` | build สำหรับ production |
 | `pnpm lint` | ตรวจ ESLint |
+| `pnpm test` | รันเทสต์ (ต้องเปิดฐานข้อมูลก่อน) |
 | `pnpm exec tsc --noEmit` | ตรวจ type |
 | `pnpm db:start` / `pnpm db:stop` | เปิด/ปิดฐานข้อมูลจำลอง |
 | `pnpm db:seed` | **ลบข้อมูลทั้งหมด** แล้วใส่ข้อมูลตัวอย่าง |
 | `pnpm prisma migrate dev` | สร้างและรัน migration |
 | `pnpm prisma generate` | สร้าง Prisma Client หลังแก้ schema |
 
-ยังไม่ได้ติดตั้งเครื่องมือเทสต์
+เทสต์ใช้ `node:test` ผ่าน `pnpm test` อยู่ใน `tests/` เขียนข้อมูลลงฐานข้อมูลใน `DATABASE_URL` ห้ามรันกับ production
 
 ## โครงสร้างโฟลเดอร์
 
@@ -61,9 +62,11 @@ prisma7.config.ts     ค่าตั้งของ Prisma CLI
 - เครื่องพัฒนานี้ใช้ `prisma dev` (ชื่อ `stock-app`) ไม่ใช่ PostgreSQL ที่ติดตั้งเอง ต้อง `pnpm db:start` หลังเปิดเครื่องใหม่
 - พอร์ต 51214 (หลัก) และ 51215 (shadow) ค่าอยู่ใน `.env` ดูรูปแบบที่ `.env.example`
 - ต้องมี `SHADOW_DATABASE_URL` ไม่อย่างนั้น `migrate dev` จะทิ้งตารางค้างในฐานข้อมูลหลัก
-- ก่อนใช้งานจริงต้องทดสอบการเบิกพร้อมกันกับ PostgreSQL จริงด้วย
+- `prisma dev` ทำงานทีละคำขอ เทสต์เบิกพร้อมกันผ่านแม้โค้ดผิด ต้องรัน `pnpm test` กับ PostgreSQL จริงจึงจะพิสูจน์ได้
 
 ## กฎความถูกต้องของสต็อก (ห้ามละเมิด)
+
+โค้ดที่แก้ยอดสต็อกอยู่ใน `lib/stock.ts` ที่เดียว
 
 1. `Product.quantity` เปลี่ยนได้ผ่าน Stock In / Stock Out เท่านั้น ฟอร์มแก้ไขสินค้าแก้ยอดไม่ได้
 2. บันทึก `StockTransaction` และแก้ยอดใน `prisma.$transaction` เดียวกัน

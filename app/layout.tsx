@@ -23,6 +23,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               StockApp
             </Link>
             <Link href="/products">สินค้า</Link>
+            <Link href="/stock/in">รับเข้า</Link>
+            <Link href="/stock/out">เบิกจ่าย</Link>
           </nav>
         </header>
         <main className="mx-auto flex w-full max-w-4xl flex-col gap-4 p-4">{children}</main>
