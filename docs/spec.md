@@ -190,8 +190,8 @@ Model ข้างบนใช้ใน Phase 1–4 จากนั้นเพ�
 - [x] Dashboard + แจ้งเตือนสินค้าใกล้หมด
   - [x] การ์ดสรุปและความเคลื่อนไหวล่าสุด
   - [x] รายการสินค้าใกล้หมด
-- [ ] Custom Slash Commands สำหรับงานที่ทำบ่อย
-  - [ ] เลือกงานที่ทำบ่อย และสร้างคำสั่งใน `.claude/commands/`
+- [x] Custom Slash Commands สำหรับงานที่ทำบ่อย
+  - [x] เลือกงานที่ทำบ่อย และสร้างคำสั่งใน `.claude/commands/`
 
 ### Phase 3 — Agentic Quality (วันที่ 3)
 - [ ] Sub-agents: code-reviewer, test-writer, security-auditor

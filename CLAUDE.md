@@ -45,6 +45,7 @@ lib/                  โค้ดที่ใช้ร่วมกัน
 prisma/               schema.prisma, migrations/, seed.ts
 src/generated/prisma/ Prisma Client ที่ generate (ไม่ commit ห้ามแก้)
 docs/spec.md          specification
+.claude/commands/     คำสั่ง /check, /reset-db, /next-step
 prisma7.config.ts     ค่าตั้งของ Prisma CLI
 ```
 
