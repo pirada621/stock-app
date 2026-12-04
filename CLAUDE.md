@@ -47,6 +47,11 @@ docs/spec.md          specification
 prisma7.config.ts     ค่าตั้งของ Prisma CLI
 ```
 
+- หน้าสินค้าอยู่ใน `app/products/` server actions อยู่ใน `app/products/actions.ts`
+- เพราะเปิด `cacheComponents` ส่วนที่อ่านฐานข้อมูล `params` หรือ `searchParams` ต้องอยู่ใน `<Suspense>` และเรียก `await connection()` ก่อน query
+- ฟอร์มที่ใช้ `useActionState` ต้องคืนค่าที่กรอกกลับมาเมื่อ error เพราะ React ล้างฟอร์มหลัง action
+- รัน `pnpm build` ก่อน `tsc` เมื่อเพิ่ม route ใหม่ เพราะ type `PageProps` สร้างตอน build
+- SKU มาจาก sequence `product_sku_seq` (เขียนใน SQL ของ migration)
 - ไม่ใช้ `src/` กับโค้ดของแอป alias `@/*` ชี้ที่ root
 - import Prisma Client จาก `@/src/generated/prisma/client` และ enum จาก `@/src/generated/prisma/enums`
 - สร้าง `PrismaClient` ต้องส่ง adapter `PrismaPg` เข้าไป (ดูตัวอย่างใน `prisma/seed.ts`)

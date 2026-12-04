@@ -1,0 +1,64 @@
+import Link from "next/link"
+import { notFound } from "next/navigation"
+import { connection } from "next/server"
+import { Suspense } from "react"
+import { DeleteProductButton } from "@/components/delete-product-button"
+import { buttonVariants } from "@/components/ui/button"
+import { formatPrice } from "@/lib/format"
+import { prisma } from "@/lib/prisma"
+
+export default function ProductPage({ params }: PageProps<"/products/[id]">) {
+  return (
+    <>
+      <Link href="/products" className="text-sm underline">
+        ← กลับไปรายการสินค้า
+      </Link>
+      <Suspense fallback={<p className="text-muted-foreground">กำลังโหลด...</p>}>
+        <ProductDetail params={params} />
+      </Suspense>
+    </>
+  )
+}
+
+async function ProductDetail({ params }: Pick<PageProps<"/products/[id]">, "params">) {
+  await connection()
+  const { id } = await params
+  const product = await prisma.product.findUnique({ where: { id } })
+  if (!product) notFound()
+
+  const dateFormat = new Intl.DateTimeFormat("th-TH", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Bangkok",
+  })
+
+  const rows = [
+    ["SKU", product.sku],
+    ["หมวดหมู่", product.category],
+    ["ยอดคงเหลือ", `${product.quantity.toLocaleString("th-TH")} ${product.unit}`],
+    ["จุดเตือนใกล้หมด", `${product.reorderPoint.toLocaleString("th-TH")} ${product.unit}`],
+    ["ราคาต่อหน่วย", `${formatPrice(product.price.toNumber())} บาท`],
+    ["สร้างเมื่อ", dateFormat.format(product.createdAt)],
+    ["แก้ไขล่าสุด", dateFormat.format(product.updatedAt)],
+  ]
+
+  return (
+    <>
+      <h1 className="text-2xl font-semibold">{product.name}</h1>
+      <dl className="divide-y rounded-lg border">
+        {rows.map(([label, value]) => (
+          <div key={label} className="flex justify-between gap-4 p-3">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="text-right">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="flex gap-2">
+        <Link href={`/products/${product.id}/edit`} className={buttonVariants({ size: "lg" })}>
+          แก้ไข
+        </Link>
+        <DeleteProductButton key={product.id} id={product.id} name={product.name} />
+      </div>
+    </>
+  )
+}

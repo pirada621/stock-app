@@ -39,6 +39,9 @@ async function main() {
     const created = await tx.product.createManyAndReturn({ data: products })
     const idBySku = new Map(created.map((product) => [product.sku, product.id]))
 
+    // ให้สินค้าที่สร้างใหม่ได้ SKU ต่อจาก SKU-1007
+    await tx.$executeRaw`SELECT setval('product_sku_seq', 1007)`
+
     await tx.stockTransaction.createMany({
       data: transactions.map(({ sku, daysAgo, ...transaction }) => ({
         ...transaction,
