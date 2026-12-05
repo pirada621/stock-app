@@ -20,6 +20,12 @@ export type ProductFormState = {
 }
 
 const SAVE_FAILED = "บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"
+const NOT_FOUND = "ไม่พบสินค้านี้ อาจถูกลบไปแล้ว"
+
+// type ไม่ได้บังคับค่าจริง ถ้า id เป็น undefined หรือ object เงื่อนไข where จะโดนสินค้าหลายรายการ
+function isProductId(id: unknown): id is string {
+  return typeof id === "string" && id !== ""
+}
 
 export async function createProduct(
   _state: ProductFormState,
@@ -56,6 +62,7 @@ export async function updateProduct(
 ): Promise<ProductFormState> {
   await requireSession()
   const values = readProductForm(formData)
+  if (!isProductId(id)) return { message: NOT_FOUND, values }
   const result = validateProduct(values)
   if (!result.success) return { errors: result.errors, values }
 
@@ -65,7 +72,7 @@ export async function updateProduct(
       where: { id },
       data: result.data,
     })
-    if (count === 0) return { message: "ไม่พบสินค้านี้ อาจถูกลบไปแล้ว", values }
+    if (count === 0) return { message: NOT_FOUND, values }
   } catch (error) {
     console.error(error)
     return { message: SAVE_FAILED, values }
@@ -83,13 +90,16 @@ function countTransactions(productId: string) {
 
 export async function deleteProduct(id: string): Promise<{ message: string }> {
   await requireSession()
+  if (!isProductId(id)) return { message: NOT_FOUND }
   try {
     if ((await countTransactions(id)) > 0) return { message: HAS_TRANSACTIONS }
     await prisma.product.deleteMany({ where: { id } })
   } catch (error) {
-    // อาจมีรายการเพิ่มเข้ามาระหว่างนับกับลบ foreign key จะกันไว้
-    if ((await countTransactions(id)) > 0) return { message: HAS_TRANSACTIONS }
     console.error(error)
+    // อาจมีรายการเพิ่มเข้ามาระหว่างนับกับลบ foreign key จะกันไว้
+    // การนับซ้ำอาจล้มได้อีกถ้าฐานข้อมูลล่ม
+    const count = await countTransactions(id).catch(() => 0)
+    if (count > 0) return { message: HAS_TRANSACTIONS }
     return { message: "ลบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง" }
   }
 
