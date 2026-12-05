@@ -42,9 +42,10 @@ export function StockForm({ action, products, defaultProductId, submitLabel }: P
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="productId">สินค้า</Label>
         <select
-          {...errorProps("productId")}
           // select ไม่รับ defaultValue ใหม่หลังฟอร์มถูกล้าง จึงต้องสร้างใหม่ด้วย key
+          // key ต้องอยู่ก่อน spread ไม่อย่างนั้น React จะเตือนว่า option ไม่มี key
           key={values?.productId ?? defaultProductId}
+          {...errorProps("productId")}
           defaultValue={values?.productId ?? defaultProductId}
           className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
         >
