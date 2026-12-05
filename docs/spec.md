@@ -179,13 +179,13 @@ Model ข้างบนใช้ใน Phase 1 จากนั้นเพิ�
 - [x] Dashboard + แจ้งเตือนสินค้าใกล้หมด
   - [x] การ์ดสรุปและความเคลื่อนไหวล่าสุด
   - [x] รายการสินค้าใกล้หมด
-- [ ] ระบบ Auth (Better Auth): login/register/forgot-password/reset-password + guard ทุกหน้าด้วย proxy (Next.js 16)
+- [x] ระบบ Auth (Better Auth): login/register/forgot-password/reset-password + guard ทุกหน้าด้วย proxy (Next.js 16)
   - [x] ติดตั้ง Better Auth ตั้งค่า env และเพิ่ม migration
   - [x] หน้า login, register, forgot-password, reset-password (ภาษาไทย)
   - [x] ปุ่มออกจากระบบ
   - [x] `proxy.ts` guard ทุกหน้า ยกเว้นหน้า auth
   - [x] ตรวจ session ในทุก server action และจุดอ่านข้อมูล (proxy อย่างเดียวไม่พอ)
-  - [ ] บันทึกผู้ทำรายการใน `StockTransaction`
+  - [x] บันทึกผู้ทำรายการใน `StockTransaction`
   - [x] เทสต์ว่าคำขอที่ไม่มี session ถูกปฏิเสธ
 - [x] หน้ารายงาน ผู้ใช้งาน และตั้งค่า (F14)
   - [x] หน้า `/reports`, `/users`, `/settings` และลิงก์ในเมนู
@@ -202,8 +202,8 @@ Model ข้างบนใช้ใน Phase 1 จากนั้นเพิ�
   - [ ] GitHub MCP อ่าน token จากตัวแปรแวดล้อม ไม่ commit ลง repo
   - [ ] ทดสอบการเชื่อมต่อทั้งสองตัว
 - [ ] Hooks: lint/format/test อัตโนมัติหลังแก้ไขโค้ด
-  - [ ] ตั้ง hook ใน `.claude/settings.json`
-  - [ ] ยืนยันว่า hook รันจริงหลังแก้ไฟล์
+  - [x] ตั้ง hook ใน `.claude/settings.json`
+  - [x] ยืนยันว่า hook รันจริงหลังแก้ไฟล์
 
 ### Phase 4 — Team & Containerization (วันที่ 4)
 - [ ] แชร์ .claude/ config ผ่าน Git ให้ทีมใช้ร่วมกัน

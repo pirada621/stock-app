@@ -20,13 +20,13 @@ export type StockFormState = {
 }
 
 async function submit(move: typeof stockIn, formData: FormData): Promise<StockFormState> {
-  await requireSession()
+  const session = await requireSession()
   const values = readStockForm(formData)
   const validation = validateStock(values)
   if (!validation.success) return { errors: validation.errors, values }
 
   try {
-    const result = await move(validation.data)
+    const result = await move({ ...validation.data, userId: session.user.id })
     if (!result.success) {
       // ยอดบนหน้าจออาจเก่า ให้โหลดใหม่
       revalidatePath("/stock", "layout")

@@ -1,16 +1,18 @@
 import "dotenv/config"
 import assert from "node:assert/strict"
-import { after, beforeEach, describe, mock, test } from "node:test"
+import { after, before, beforeEach, describe, mock, test } from "node:test"
 import { prisma } from "@/lib/prisma"
 import { stockOut } from "@/lib/stock"
+import { createTestUser, deleteTestUser } from "./test-user"
 
 // เขียนข้อมูลลงฐานข้อมูลใน DATABASE_URL แล้วลบเฉพาะของตัวเองตอนจบ ห้ามรันกับ production
 // กรณีพื้นฐาน (เบิกพอดียอด เบิกเกิน เบิกพร้อมกัน) อยู่ใน stock.test.ts แล้ว
 const createdIds: string[] = []
+let userId = ""
 const revalidated: unknown[][] = []
 
 // จำลองเฉพาะ session และ cache ของ Next ส่วนฐานข้อมูลเป็นของจริง
-mock.module("@/lib/session", { namedExports: { requireSession: async () => ({}) } })
+mock.module("@/lib/session", { namedExports: { requireSession: async () => ({ user: { id: userId } }) } })
 mock.module("next/cache", {
   namedExports: { revalidatePath: (...args: unknown[]) => revalidated.push(args) },
 })
@@ -49,9 +51,14 @@ async function runAction(values: Record<string, string>) {
   return stockOutAction({}, form(values))
 }
 
+before(async () => {
+  userId = await createTestUser()
+})
+
 after(async () => {
   await prisma.stockTransaction.deleteMany({ where: { productId: { in: createdIds } } })
   await prisma.product.deleteMany({ where: { id: { in: createdIds } } })
+  await deleteTestUser(userId)
   await prisma.$disconnect()
 })
 
@@ -66,7 +73,7 @@ describe("เบิกจ่ายถูกปฏิเสธแล้วข้�
       const before = await snapshot(productId)
 
       // act
-      const result = await stockOut({ productId, quantity: requested, note: null })
+      const result = await stockOut({ productId, quantity: requested, note: null, userId })
 
       // assert
       assert.deepEqual(result, {
@@ -84,7 +91,7 @@ describe("เบิกจ่ายถูกปฏิเสธแล้วข้�
 
     // act
     // PostgreSQL ไม่รับอักขระ NUL ในข้อความ การสร้างรายการจึงล้มหลัง updateMany สำเร็จ
-    const attempt = stockOut({ productId, quantity: 2, note: "ก\u0000ข" })
+    const attempt = stockOut({ productId, quantity: 2, note: "ก\u0000ข", userId })
 
     // assert
     await assert.rejects(attempt)
@@ -98,7 +105,7 @@ describe("เบิกจ่ายถูกปฏิเสธแล้วข้�
       const before = await snapshot(productId)
 
       // act
-      const attempt = stockOut({ productId, quantity, note: null })
+      const attempt = stockOut({ productId, quantity, note: null, userId })
 
       // assert
       await assert.rejects(attempt)
@@ -114,8 +121,8 @@ describe("เบิกพร้อมกันด้วยจำนวนมา�
 
     // act
     const results = await Promise.all([
-      stockOut({ productId, quantity: 3, note: null }),
-      stockOut({ productId, quantity: 3, note: null }),
+      stockOut({ productId, quantity: 3, note: null, userId }),
+      stockOut({ productId, quantity: 3, note: null, userId }),
     ])
 
     // assert
@@ -143,7 +150,8 @@ describe("server action เบิกจ่าย", () => {
     const productId = await createProduct(5)
 
     // act
-    const attempt = runAction({ productId, quantity: " 2 ", note: " ใช้งาน " })
+    // userId ที่แนบมากับฟอร์มต้องถูกเมิน
+    const attempt = runAction({ productId, quantity: " 2 ", note: " ใช้งาน ", userId: "forged" })
 
     // assert
     await assert.rejects(attempt, (error: unknown) =>
@@ -155,6 +163,7 @@ describe("server action เบิกจ่าย", () => {
       after.transactions.map((t) => [t.type, t.quantity, t.note]),
       [["OUT", 2, "ใช้งาน"]],
     )
+    assert.equal(after.transactions[0].userId, userId)
     assert.deepEqual(revalidated, [["/products", "layout"]])
   })
 

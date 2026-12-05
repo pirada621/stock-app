@@ -5,9 +5,17 @@ import { TransactionType } from "@/src/generated/prisma/enums"
 
 export type StockResult = { success: true } | { success: false; message: string }
 
+// userId ต้องมาจาก session ฝั่ง server ห้ามรับจากฟอร์ม
+export type StockMovement = StockInput & { userId: string }
+
 const NOT_FOUND = "ไม่พบสินค้านี้ อาจถูกลบไปแล้ว"
 
-export async function stockIn({ productId, quantity, note }: StockInput): Promise<StockResult> {
+export async function stockIn({
+  productId,
+  quantity,
+  note,
+  userId,
+}: StockMovement): Promise<StockResult> {
   return prisma.$transaction(async (tx): Promise<StockResult> => {
     const { count } = await tx.product.updateMany({
       // กันยอดรวมเกินค่าที่ Int เก็บได้
@@ -24,13 +32,18 @@ export async function stockIn({ productId, quantity, note }: StockInput): Promis
     }
 
     await tx.stockTransaction.create({
-      data: { productId, quantity, note, type: TransactionType.IN },
+      data: { productId, quantity, note, userId, type: TransactionType.IN },
     })
     return { success: true }
   })
 }
 
-export async function stockOut({ productId, quantity, note }: StockInput): Promise<StockResult> {
+export async function stockOut({
+  productId,
+  quantity,
+  note,
+  userId,
+}: StockMovement): Promise<StockResult> {
   return prisma.$transaction(async (tx): Promise<StockResult> => {
     // เช็คยอดและหักในคำสั่งเดียว กันสองคำขอเบิกพร้อมกันจนยอดติดลบ
     const { count } = await tx.product.updateMany({
@@ -53,7 +66,7 @@ export async function stockOut({ productId, quantity, note }: StockInput): Promi
     }
 
     await tx.stockTransaction.create({
-      data: { productId, quantity, note, type: TransactionType.OUT },
+      data: { productId, quantity, note, userId, type: TransactionType.OUT },
     })
     return { success: true }
   })

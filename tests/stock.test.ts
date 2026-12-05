@@ -1,12 +1,14 @@
 import "dotenv/config"
 import assert from "node:assert/strict"
-import { after, describe, test } from "node:test"
+import { after, before, describe, test } from "node:test"
 import { prisma } from "@/lib/prisma"
 import { stockIn, stockOut } from "@/lib/stock"
 import { validateStock } from "@/lib/stock-validation"
+import { createTestUser, deleteTestUser } from "./test-user"
 
 // เขียนข้อมูลลงฐานข้อมูลใน DATABASE_URL แล้วลบเฉพาะของตัวเองตอนจบ ห้ามรันกับ production
 const createdIds: string[] = []
+let userId = ""
 
 async function createProduct(quantity: number) {
   const product = await prisma.product.create({
@@ -29,9 +31,14 @@ async function getState(productId: string) {
   return { quantity: product.quantity, transactions }
 }
 
+before(async () => {
+  userId = await createTestUser()
+})
+
 after(async () => {
   await prisma.stockTransaction.deleteMany({ where: { productId: { in: createdIds } } })
   await prisma.product.deleteMany({ where: { id: { in: createdIds } } })
+  await deleteTestUser(userId)
   await prisma.$disconnect()
 })
 
@@ -39,7 +46,7 @@ describe("รับเข้าและเบิกจ่าย", () => {
   test("รับเข้าแล้วยอดเพิ่ม และมีรายการ IN", async () => {
     const productId = await createProduct(2)
 
-    const result = await stockIn({ productId, quantity: 5, note: "ทดสอบ" })
+    const result = await stockIn({ productId, quantity: 5, note: "ทดสอบ", userId })
 
     assert.equal(result.success, true)
     const { quantity, transactions } = await getState(productId)
@@ -48,12 +55,13 @@ describe("รับเข้าและเบิกจ่าย", () => {
       transactions.map((t) => [t.type, t.quantity, t.note]),
       [["IN", 5, "ทดสอบ"]],
     )
+    assert.equal(transactions[0].userId, userId)
   })
 
   test("เบิกเท่ายอดคงเหลือได้ และมีรายการ OUT", async () => {
     const productId = await createProduct(3)
 
-    const result = await stockOut({ productId, quantity: 3, note: null })
+    const result = await stockOut({ productId, quantity: 3, note: null, userId })
 
     assert.equal(result.success, true)
     const { quantity, transactions } = await getState(productId)
@@ -67,7 +75,7 @@ describe("รับเข้าและเบิกจ่าย", () => {
   test("เบิกเกินยอดถูกปฏิเสธ บอกยอดที่มี และไม่มีข้อมูลเปลี่ยน", async () => {
     const productId = await createProduct(3)
 
-    const result = await stockOut({ productId, quantity: 4, note: null })
+    const result = await stockOut({ productId, quantity: 4, note: null, userId })
 
     assert.deepEqual(result, { success: false, message: "ยอดคงเหลือไม่พอ มีอยู่ 3 ชิ้น" })
     const { quantity, transactions } = await getState(productId)
@@ -81,8 +89,8 @@ describe("รับเข้าและเบิกจ่าย", () => {
       const productId = await createProduct(1)
 
       const results = await Promise.all([
-        stockOut({ productId, quantity: 1, note: null }),
-        stockOut({ productId, quantity: 1, note: null }),
+        stockOut({ productId, quantity: 1, note: null, userId }),
+        stockOut({ productId, quantity: 1, note: null, userId }),
       ])
 
       assert.equal(results.filter((r) => r.success).length, 1, `รอบที่ ${round + 1}`)
@@ -96,7 +104,7 @@ describe("รับเข้าและเบิกจ่าย", () => {
     const productId = await createProduct(4)
 
     const results = await Promise.all(
-      Array.from({ length: 10 }, () => stockOut({ productId, quantity: 1, note: null })),
+      Array.from({ length: 10 }, () => stockOut({ productId, quantity: 1, note: null, userId })),
     )
 
     assert.equal(results.filter((r) => r.success).length, 4)
@@ -106,7 +114,7 @@ describe("รับเข้าและเบิกจ่าย", () => {
   })
 
   test("สินค้าที่ไม่มีอยู่ถูกปฏิเสธ", async () => {
-    const input = { productId: "no-such-product", quantity: 1, note: null }
+    const input = { productId: "no-such-product", quantity: 1, note: null, userId }
 
     assert.equal((await stockIn(input)).success, false)
     assert.equal((await stockOut(input)).success, false)

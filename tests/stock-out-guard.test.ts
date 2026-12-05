@@ -36,7 +36,7 @@ mock.module("@/lib/prisma", {
 
 async function withdraw() {
   const { stockOut } = await import("@/lib/stock")
-  return stockOut({ productId: "p1", quantity: 3, note: null })
+  return stockOut({ productId: "p1", quantity: 3, note: null, userId: "u1" })
 }
 
 const conditionalUpdate = [
@@ -61,7 +61,7 @@ describe("การกันเบิกพร้อมกันของ stockO
     assert.deepEqual(result, { success: true })
     assert.deepEqual(calls, [
       conditionalUpdate,
-      ["create", { data: { productId: "p1", quantity: 3, note: null, type: "OUT" } }],
+      ["create", { data: { productId: "p1", quantity: 3, note: null, userId: "u1", type: "OUT" } }],
     ])
   })
 
