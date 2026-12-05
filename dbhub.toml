@@ -1,0 +1,16 @@
+# ค่าตั้งของ PostgreSQL MCP (DBHub) ไม่มีค่าลับในไฟล์นี้
+# ตั้งตัวแปรแวดล้อม MCP_DATABASE_URL ให้เป็น connection string ของ role stockapp_readonly
+# ดู prisma/mcp-readonly-role.sql
+
+[[sources]]
+id = "stockapp"
+dsn = "${MCP_DATABASE_URL}"
+
+[[tools]]
+name = "execute_sql"
+source = "stockapp"
+readonly = true
+
+[[tools]]
+name = "search_objects"
+source = "stockapp"
