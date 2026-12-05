@@ -193,10 +193,10 @@ Model ข้างบนใช้ใน Phase 1 จากนั้นเพิ�
   - [x] เลือกงานที่ทำบ่อย และสร้างคำสั่งใน `.claude/commands/`
 
 ### Phase 3 — Agentic Quality (วันที่ 3)
-- [ ] Sub-agents: code-reviewer, test-writer, security-auditor
+- [x] Sub-agents: code-reviewer, test-writer, security-auditor
   - [x] `.claude/agents/code-reviewer.md`
-  - [ ] `.claude/agents/test-writer.md`
-  - [ ] `.claude/agents/security-auditor.md`
+  - [x] `.claude/agents/test-writer.md`
+  - [x] `.claude/agents/security-auditor.md`
 - [ ] MCP integration: PostgreSQL MCP + GitHub MCP
   - [ ] PostgreSQL MCP ใช้บัญชีฐานข้อมูลแบบอ่านอย่างเดียว
   - [ ] GitHub MCP อ่าน token จากตัวแปรแวดล้อม ไม่ commit ลง repo
