@@ -194,7 +194,7 @@ Model ข้างบนใช้ใน Phase 1 จากนั้นเพิ�
 
 ### Phase 3 — Agentic Quality (วันที่ 3)
 - [ ] Sub-agents: code-reviewer, test-writer, security-auditor
-  - [ ] `.claude/agents/code-reviewer.md`
+  - [x] `.claude/agents/code-reviewer.md`
   - [ ] `.claude/agents/test-writer.md`
   - [ ] `.claude/agents/security-auditor.md`
 - [ ] MCP integration: PostgreSQL MCP + GitHub MCP
