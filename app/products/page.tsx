@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/table"
 import { formatPrice } from "@/lib/format"
 import { prisma } from "@/lib/prisma"
+import { requireSession } from "@/lib/session"
 
 export const metadata: Metadata = { title: "สินค้า" }
 
@@ -36,6 +37,7 @@ export default function ProductsPage({ searchParams }: PageProps<"/products">) {
 
 async function ProductList({ searchParams }: Pick<PageProps<"/products">, "searchParams">) {
   await connection()
+  await requireSession()
   const { q } = await searchParams
   const query = typeof q === "string" ? q.trim() : ""
 

@@ -9,8 +9,9 @@ import {
   type ProductFormErrors,
   type ProductFormValues,
 } from "@/lib/product-validation"
+import { requireSession } from "@/lib/session"
 
-// หมายเหตุ: ยังไม่ตรวจสิทธิ์ จะเพิ่มใน Phase 4.5
+// server action ถูกเรียกตรงได้ ทุกตัวต้อง requireSession() ก่อนทำอย่างอื่น
 
 export type ProductFormState = {
   message?: string
@@ -24,6 +25,7 @@ export async function createProduct(
   _state: ProductFormState,
   formData: FormData,
 ): Promise<ProductFormState> {
+  await requireSession()
   const values = readProductForm(formData)
   const result = validateProduct(values)
   if (!result.success) return { errors: result.errors, values }
@@ -52,6 +54,7 @@ export async function updateProduct(
   _state: ProductFormState,
   formData: FormData,
 ): Promise<ProductFormState> {
+  await requireSession()
   const values = readProductForm(formData)
   const result = validateProduct(values)
   if (!result.success) return { errors: result.errors, values }
@@ -79,6 +82,7 @@ function countTransactions(productId: string) {
 }
 
 export async function deleteProduct(id: string): Promise<{ message: string }> {
+  await requireSession()
   try {
     if ((await countTransactions(id)) > 0) return { message: HAS_TRANSACTIONS }
     await prisma.product.deleteMany({ where: { id } })

@@ -2,6 +2,7 @@ import { connection } from "next/server"
 import type { StockFormState } from "@/app/stock/actions"
 import { StockForm } from "@/components/stock-form"
 import { prisma } from "@/lib/prisma"
+import { requireSession } from "@/lib/session"
 
 type Props = {
   action: (state: StockFormState, formData: FormData) => Promise<StockFormState>
@@ -11,6 +12,7 @@ type Props = {
 
 export async function StockFormLoader({ action, searchParams, submitLabel }: Props) {
   await connection()
+  await requireSession()
   const { product } = await searchParams
   const defaultProductId = typeof product === "string" ? product : ""
 

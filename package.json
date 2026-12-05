@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "tsx --experimental-test-module-mocks --test --test-concurrency=1 tests/*.test.ts",
     "db:seed": "tsx prisma/seed.ts",
     "db:start": "prisma dev start stock-app",
     "db:stop": "prisma dev stop stock-app"
@@ -16,6 +16,7 @@
     "@base-ui/react": "^1.9.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "better-auth": "1.7.29",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "dotenv": "^18.0.10",

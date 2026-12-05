@@ -6,6 +6,7 @@ import { DeleteProductButton } from "@/components/delete-product-button"
 import { buttonVariants } from "@/components/ui/button"
 import { formatPrice } from "@/lib/format"
 import { prisma } from "@/lib/prisma"
+import { requireSession } from "@/lib/session"
 
 export default function ProductPage({ params }: PageProps<"/products/[id]">) {
   return (
@@ -22,6 +23,7 @@ export default function ProductPage({ params }: PageProps<"/products/[id]">) {
 
 async function ProductDetail({ params }: Pick<PageProps<"/products/[id]">, "params">) {
   await connection()
+  await requireSession()
   const { id } = await params
   const product = await prisma.product.findUnique({ where: { id } })
   if (!product) notFound()

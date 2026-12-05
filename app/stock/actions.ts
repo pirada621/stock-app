@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
+import { requireSession } from "@/lib/session"
 import { stockIn, stockOut } from "@/lib/stock"
 import {
   readStockForm,
@@ -10,7 +11,7 @@ import {
   type StockFormValues,
 } from "@/lib/stock-validation"
 
-// หมายเหตุ: ยังไม่ตรวจสิทธิ์ จะเพิ่มใน Phase 4.5
+// server action ถูกเรียกตรงได้ ทุกตัวต้อง requireSession() ก่อนทำอย่างอื่น
 
 export type StockFormState = {
   message?: string
@@ -19,6 +20,7 @@ export type StockFormState = {
 }
 
 async function submit(move: typeof stockIn, formData: FormData): Promise<StockFormState> {
+  await requireSession()
   const values = readStockForm(formData)
   const validation = validateStock(values)
   if (!validation.success) return { errors: validation.errors, values }

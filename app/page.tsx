@@ -2,6 +2,7 @@ import Link from "next/link"
 import { connection } from "next/server"
 import { Suspense } from "react"
 import { getDashboard } from "@/lib/dashboard"
+import { requireSession } from "@/lib/session"
 
 export default function DashboardPage() {
   return (
@@ -16,6 +17,7 @@ export default function DashboardPage() {
 
 async function Dashboard() {
   await connection()
+  await requireSession()
   const { productCount, lowStock, recent } = await getDashboard()
 
   const dateFormat = new Intl.DateTimeFormat("th-TH", {

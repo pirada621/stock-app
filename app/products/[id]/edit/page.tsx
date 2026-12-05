@@ -5,6 +5,7 @@ import { Suspense } from "react"
 import { updateProduct } from "@/app/products/actions"
 import { ProductForm } from "@/components/product-form"
 import { prisma } from "@/lib/prisma"
+import { requireSession } from "@/lib/session"
 
 export const metadata: Metadata = { title: "แก้ไขสินค้า" }
 
@@ -21,6 +22,7 @@ export default function EditProductPage({ params }: PageProps<"/products/[id]/ed
 
 async function EditProduct({ params }: Pick<PageProps<"/products/[id]/edit">, "params">) {
   await connection()
+  await requireSession()
   const { id } = await params
   const product = await prisma.product.findUnique({ where: { id } })
   if (!product) notFound()
