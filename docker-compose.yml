@@ -1,0 +1,74 @@
+name: stock-app
+
+# ค่าใน ${...} อ่านจากไฟล์ .env ดูตัวอย่างที่ .env.example
+x-database-url: &database-url postgresql://${POSTGRES_USER:-stockapp}:${POSTGRES_PASSWORD:?ตั้งค่า POSTGRES_PASSWORD ใน .env}@db:5432/${POSTGRES_DB:-stockapp}?schema=public
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-stockapp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?ตั้งค่า POSTGRES_PASSWORD ใน .env}
+      POSTGRES_DB: ${POSTGRES_DB:-stockapp}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - stock-network
+    healthcheck:
+      # ตรวจผ่าน TCP เพราะตอน init ครั้งแรก postgres เปิดแค่ socket ชั่วคราว
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  migrate:
+    build:
+      context: .
+      target: migrator
+    restart: "no"
+    command: ["sh", "-c", "prisma migrate deploy --config prisma7.config.ts && node prisma/seed-if-empty.mjs"]
+    environment:
+      DATABASE_URL: *database-url
+    networks:
+      - stock-network
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build:
+      context: .
+      target: runner
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: *database-url
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?ตั้งค่า BETTER_AUTH_SECRET ใน .env}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+    # เปิดให้เข้าได้จากเครื่องนี้เท่านั้น
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - stock-network
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+networks:
+  stock-network:
+    name: stock-network
+
+volumes:
+  postgres_data:
+    name: postgres_data

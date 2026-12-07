@@ -25,6 +25,8 @@ RUN NEXT_PUBLIC_APP_URL="$NEXT_PUBLIC_APP_URL" \
 
 # ใช้รัน migration ก่อน deploy: docker build --target migrator
 FROM builder AS migrator
+# ให้ prisma db seed หาคำสั่ง tsx เจอ
+ENV PATH=/app/node_modules/.bin:$PATH
 USER node
 CMD ["node_modules/.bin/prisma", "migrate", "deploy", "--config", "prisma7.config.ts"]
 

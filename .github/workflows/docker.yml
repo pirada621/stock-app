@@ -92,3 +92,60 @@ jobs:
             text=$(tail -n 30 "$file" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
             echo "::error title=$file::$text"
           done
+
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Create .env from .env.example
+        run: |
+          sed -e 's/^BETTER_AUTH_SECRET=""/BETTER_AUTH_SECRET="ci-only-secret-not-used-anywhere-else-0000"/' \
+            -e 's/^POSTGRES_PASSWORD=""/POSTGRES_PASSWORD="cionlypassword"/' .env.example > .env
+
+      - name: Start all services
+        run: docker compose up -d --build --wait app 2>&1 | tee compose-up.log
+        shell: bash
+
+      - name: Check services and health endpoint
+        run: |
+          docker compose ps -a
+          migrate=$(docker inspect --format '{{.State.ExitCode}}' "$(docker compose ps -aq migrate)")
+          health=$(curl -s -w ' %{http_code}' http://localhost:3000/api/health)
+          echo "::notice title=Compose::migrate exit=$migrate health=$health"
+          test "$migrate" = 0
+          test "$health" = '{"status":"ok"} 200'
+
+      - name: Check data survives a restart
+        run: |
+          sql() { docker compose exec -T db psql -U stockapp -d stockapp -tAc "$1"; }
+          counts='SELECT (SELECT count(*) FROM "Product") || $$/$$ || (SELECT count(*) FROM "StockTransaction")'
+          before=$(sql "$counts")
+          sql "UPDATE \"Product\" SET name = 'MARKER' WHERE sku = 'SKU-1001'"
+          docker compose down
+          docker compose up -d --wait app
+          after=$(sql "$counts")
+          marker=$(sql "SELECT name FROM \"Product\" WHERE sku = 'SKU-1001'")
+          echo "::notice title=Restart::products/transactions before=$before after=$after name=$marker"
+          test "$before" = 7/9
+          test "$after" = 7/9
+          test "$marker" = MARKER
+
+      - name: Check health returns 503 without database
+        run: |
+          docker compose stop db
+          health=$(curl -s --max-time 20 -w ' %{http_code}' http://localhost:3000/api/health)
+          echo "::notice title=Database stopped::health=$health"
+          test "$health" = '{"status":"error"} 503'
+
+      - name: Report error details
+        if: failure()
+        run: |
+          docker compose logs --no-color > services.log 2>&1 || true
+          for file in compose-up.log services.log; do
+            test -s "$file" || continue
+            text=$(tail -n 30 "$file" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=$file::$text"
+          done
