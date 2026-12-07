@@ -1,0 +1,15 @@
+.git
+.next
+node_modules
+src/generated
+
+# ค่าลับ ห้ามเข้า image
+.env*
+.mcp.json
+*.pem
+
+.claude
+*.log
+*.tsbuildinfo
+Dockerfile
+.dockerignore

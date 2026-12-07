@@ -1,0 +1,92 @@
+name: Docker image
+
+on:
+  push:
+    branches: [master, phase-2-core-features]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: stockapp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d stockapp"
+          --health-interval 5s
+          --health-retries 12
+
+    env:
+      # ค่าสำหรับทดสอบใน CI เท่านั้น ฐานข้อมูลถูกทิ้งเมื่อจบ job
+      DATABASE_URL: postgresql://ci:ci-only-password@localhost:5432/stockapp?schema=public
+      BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0000
+      BETTER_AUTH_URL: http://localhost:3000
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build migrator image
+        run: docker build --progress=plain --target migrator -t stock-app-migrator . 2>&1 | tee build-migrator.log
+        shell: bash
+
+      - name: Build app image
+        run: docker build --progress=plain --build-arg NEXT_PUBLIC_APP_URL=http://localhost:3000 -t stock-app . 2>&1 | tee build-app.log
+        shell: bash
+
+      - name: Report image size
+        run: |
+          for image in stock-app stock-app-migrator node:22-alpine; do
+            docker pull -q "$image" >/dev/null 2>&1 || true
+            bytes=$(docker image inspect --format '{{.Size}}' "$image")
+            echo "::notice title=Image size::$image = $((bytes / 1000000)) MB ($bytes bytes)"
+          done
+
+      - name: Run migrations
+        run: docker run --rm --network host -e DATABASE_URL stock-app-migrator 2>&1 | tee migrate.log
+        shell: bash
+
+      - name: Smoke test
+        run: |
+          docker run -d --name app --network host \
+            -e DATABASE_URL -e BETTER_AUTH_SECRET -e BETTER_AUTH_URL stock-app
+          curl -sf -o login.html --retry 30 --retry-delay 1 --retry-all-errors http://localhost:3000/login
+
+          # ไฟล์ static ต้องถูกคัดลอกเข้า image
+          asset=$(grep -oE '/_next/static/[^"]+\.css' login.html | head -n 1)
+          curl -sf -o /dev/null "http://localhost:3000$asset"
+
+          # สมัครแล้ว login เพื่อพิสูจน์ว่า Prisma เขียนและอ่านฐานข้อมูลได้
+          post() {
+            curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' \
+              -H 'Origin: http://localhost:3000' -d "$2" "http://localhost:3000/api/auth/$1"
+          }
+          signup=$(post sign-up/email '{"name":"CI","email":"ci@example.com","password":"ci-only-password-123"}')
+          signin=$(post sign-in/email '{"email":"ci@example.com","password":"ci-only-password-123"}')
+          uid=$(docker exec app id -u)
+          echo "::notice title=Smoke test::sign-up=$signup sign-in=$signin uid=$uid"
+          test "$signup" = 200
+          test "$signin" = 200
+          test "$uid" = 1001
+          docker exec app sh -c 'test -z "$(ls -A | grep "^\.env")"'
+
+      - name: Report error details
+        if: failure()
+        run: |
+          docker logs app > app.log 2>&1 || true
+          for file in build-migrator.log build-app.log migrate.log app.log; do
+            test -s "$file" || continue
+            text=$(tail -n 30 "$file" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=$file::$text"
+          done
