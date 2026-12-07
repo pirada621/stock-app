@@ -50,7 +50,9 @@ jobs:
           for image in stock-app stock-app-migrator node:22-alpine; do
             docker pull -q "$image" >/dev/null 2>&1 || true
             bytes=$(docker image inspect --format '{{.Size}}' "$image")
-            echo "::notice title=Image size::$image = $((bytes / 1000000)) MB ($bytes bytes)"
+            # inspect อาจรายงานขนาดแบบบีบอัด จึงวัดไฟล์ที่แตกแล้วใน container ด้วย
+            disk=$(docker run --rm --user root --entrypoint sh "$image" -c 'du -sxk / 2>/dev/null | cut -f1')
+            echo "::notice title=Image size::$image: inspect = $((bytes / 1000000)) MB, unpacked = $((disk * 1024 / 1000000)) MB"
           done
 
       - name: Run migrations
