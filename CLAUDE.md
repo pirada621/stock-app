@@ -55,6 +55,8 @@ prisma7.config.ts     ค่าตั้งของ Prisma CLI
 - รัน `pnpm build` ก่อน `tsc` เมื่อเพิ่ม route ใหม่ เพราะ type `PageProps` สร้างตอน build
 - Auth ใช้ Better Auth (`lib/auth.ts`) ทุกหน้าที่ต้อง login และทุก server action ต้องเรียก `requireSession()` จาก `lib/session.ts` เพราะ `proxy.ts` ดูแค่ว่ามี cookie
 - SKU มาจาก sequence `product_sku_seq` (เขียนใน SQL ของ migration)
+- route ใต้ `app/api/` ไม่ผ่าน `proxy.ts` ต้องตรวจ session เองแล้วตอบ 401 (ดู `app/api/export/`)
+- อีเมลส่งผ่าน `lib/mail.ts` (SMTP) แจ้งเตือนใกล้หมดอยู่ใน `lib/low-stock-alert.ts` เรียกด้วย `after()` และห้ามทำให้รายการสต็อกล้ม
 - ไม่ใช้ `src/` กับโค้ดของแอป alias `@/*` ชี้ที่ root
 - import Prisma Client จาก `@/src/generated/prisma/client` และ enum จาก `@/src/generated/prisma/enums`
 - สร้าง `PrismaClient` ต้องส่ง adapter `PrismaPg` เข้าไป (ดูตัวอย่างใน `prisma/seed.ts`)

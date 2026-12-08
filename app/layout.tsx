@@ -18,7 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="th" className={`${notoSansThai.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <header className="border-b">
+        <header className="border-b print:hidden">
           <nav className="mx-auto flex w-full max-w-4xl items-center gap-4 p-4">
             <Link href="/" className="font-semibold">
               StockApp

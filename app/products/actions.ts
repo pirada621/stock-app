@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import { after } from "next/server"
 import { syncLowStockAlert } from "@/lib/low-stock-alert"
 import { prisma } from "@/lib/prisma"
+import { nextSku } from "@/lib/product-create"
 import {
   readProductForm,
   validateProduct,
@@ -25,6 +26,15 @@ export type ProductFormState = {
 const SAVE_FAILED = "บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"
 const NOT_FOUND = "ไม่พบสินค้านี้ อาจถูกลบไปแล้ว"
 
+// P2002 คือชน unique ค่าเดียวที่ผู้ใช้กรอกเองและต้องไม่ซ้ำคือบาร์โค้ด
+function saveError(error: unknown, values: ProductFormValues): ProductFormState {
+  if ((error as { code?: string }).code === "P2002" && values.barcode) {
+    return { errors: { barcode: "บาร์โค้ดนี้ใช้กับสินค้าอื่นแล้ว" }, values }
+  }
+  console.error(error)
+  return { message: SAVE_FAILED, values }
+}
+
 // type ไม่ได้บังคับค่าจริง ถ้า id เป็น undefined หรือ object เงื่อนไข where จะโดนสินค้าหลายรายการ
 function isProductId(id: unknown): id is string {
   return isRecordId(id)
@@ -41,17 +51,13 @@ export async function createProduct(
 
   let id: string
   try {
-    const [{ number }] = await prisma.$queryRaw<{ number: bigint }[]>`
-      SELECT nextval('product_sku_seq') AS number
-    `
     // ไม่ส่ง quantity สินค้าใหม่จึงเริ่มที่ 0 เสมอ
     const product = await prisma.product.create({
-      data: { ...result.data, sku: `SKU-${number}` },
+      data: { ...result.data, sku: await nextSku(prisma) },
     })
     id = product.id
   } catch (error) {
-    console.error(error)
-    return { message: SAVE_FAILED, values }
+    return saveError(error, values)
   }
 
   revalidatePath("/products")
@@ -77,8 +83,7 @@ export async function updateProduct(
     })
     if (count === 0) return { message: NOT_FOUND, values }
   } catch (error) {
-    console.error(error)
-    return { message: SAVE_FAILED, values }
+    return saveError(error, values)
   }
 
   // จุดเตือนอาจถูกลดลง ให้พร้อมแจ้งเตือนรอบใหม่

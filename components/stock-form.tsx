@@ -1,10 +1,12 @@
 "use client"
 
-import { useActionState, useLayoutEffect, useState } from "react"
+import { useActionState, useLayoutEffect, useRef, useState } from "react"
 import type { StockFormState } from "@/app/stock/actions"
+import { ProductScanner } from "@/components/product-scanner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import type { ScanTarget } from "@/lib/scan"
 import type { StockFormValues } from "@/lib/stock-validation"
 
 type Field = keyof StockFormValues
@@ -15,6 +17,8 @@ type Props = {
   target: { name: "productId" | "transactionId"; label: string; placeholder: string }
   options: { id: string; label: string }[]
   defaultTarget: string
+  // มีเมื่อช่องเลือกเป็นสินค้า ใช้สแกนเพื่อเลือก
+  scanTargets?: ScanTarget[]
   withDirection?: boolean
   noteLabel?: string
   submitLabel: string
@@ -28,6 +32,7 @@ export function StockForm({
   target,
   options,
   defaultTarget,
+  scanTargets,
   withDirection,
   noteLabel = "หมายเหตุ (ไม่บังคับ)",
   submitLabel,
@@ -55,6 +60,7 @@ export function StockForm({
     )
 
   const selected = values?.[target.name] ?? defaultTarget
+  const targetRef = useRef<HTMLSelectElement>(null)
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
@@ -64,12 +70,22 @@ export function StockForm({
         </p>
       )}
 
+      {scanTargets && (
+        <ProductScanner
+          products={scanTargets}
+          onFound={(id) => {
+            if (targetRef.current) targetRef.current.value = id
+          }}
+        />
+      )}
+
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={target.name}>{target.label}</Label>
         <select
           // select ไม่รับ defaultValue ใหม่หลังฟอร์มถูกล้าง จึงต้องสร้างใหม่ด้วย key
           // key ต้องอยู่ก่อน spread ไม่อย่างนั้น React จะเตือนว่า option ไม่มี key
           key={selected}
+          ref={targetRef}
           {...errorProps(target.name)}
           defaultValue={selected}
           className={selectClass}

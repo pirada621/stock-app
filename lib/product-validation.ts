@@ -1,18 +1,26 @@
 const MAX_TEXT_LENGTH = 200
 const MAX_INT = 2147483647
 
-export const productFields = ["name", "category", "unit", "reorderPoint", "price"] as const
+export const productFields = [
+  "name",
+  "category",
+  "unit",
+  "reorderPoint",
+  "price",
+  "barcode",
+] as const
 
 export type ProductField = (typeof productFields)[number]
 export type ProductFormValues = Record<ProductField, string>
 export type ProductFormErrors = Partial<Record<ProductField, string>>
 
-type ProductData = {
+export type ProductData = {
   name: string
   category: string
   unit: string
   reorderPoint: number
   price: string
+  barcode: string | null
 }
 
 type ValidationResult =
@@ -48,6 +56,15 @@ function checkPrice(value: string) {
   if (Number(value) >= 1e10) return "ราคาต่อหน่วยมีค่ามากเกินไป"
 }
 
+// ไม่บังคับ ห้ามขึ้นต้นด้วย SKU- เพราะจะสแกนแล้วสับสนกับ QR ของสินค้าอื่น
+function checkBarcode(value: string) {
+  if (!value) return
+  if (!/^[!-~]{1,64}$/.test(value)) {
+    return "บาร์โค้ดใช้ตัวอักษรอังกฤษ ตัวเลข หรือสัญลักษณ์ ไม่เว้นวรรค ไม่เกิน 64 ตัว"
+  }
+  if (value.toUpperCase().startsWith("SKU-")) return "บาร์โค้ดห้ามขึ้นต้นด้วย SKU-"
+}
+
 export function validateProduct(values: ProductFormValues): ValidationResult {
   const checks: Record<ProductField, string | undefined> = {
     name: checkText(values.name, "ชื่อสินค้า"),
@@ -55,6 +72,7 @@ export function validateProduct(values: ProductFormValues): ValidationResult {
     unit: checkText(values.unit, "หน่วยนับ"),
     reorderPoint: checkReorderPoint(values.reorderPoint),
     price: checkPrice(values.price),
+    barcode: checkBarcode(values.barcode),
   }
 
   const errors: ProductFormErrors = Object.fromEntries(
@@ -73,6 +91,7 @@ export function validateProduct(values: ProductFormValues): ValidationResult {
       unit: values.unit,
       reorderPoint: Number(values.reorderPoint),
       price: values.price,
+      barcode: values.barcode || null,
     },
   }
 }

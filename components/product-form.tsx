@@ -14,6 +14,7 @@ const fields: { name: ProductField; label: string; inputMode?: "numeric" | "deci
   { name: "unit", label: "หน่วยนับ" },
   { name: "reorderPoint", label: "จุดเตือนใกล้หมด", inputMode: "numeric" },
   { name: "price", label: "ราคาต่อหน่วย (บาท)", inputMode: "decimal" },
+  { name: "barcode", label: "บาร์โค้ด (ไม่บังคับ)" },
 ]
 
 type Props = {

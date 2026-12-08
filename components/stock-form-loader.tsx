@@ -19,7 +19,7 @@ export async function StockFormLoader({ searchParams, ...form }: Props) {
   const defaultTarget = typeof product === "string" ? product : ""
 
   const products = await prisma.product.findMany({
-    select: { id: true, sku: true, name: true, quantity: true, unit: true },
+    select: { id: true, sku: true, barcode: true, name: true, quantity: true, unit: true },
     orderBy: { sku: "asc" },
   })
 
@@ -29,6 +29,7 @@ export async function StockFormLoader({ searchParams, ...form }: Props) {
       key={defaultTarget}
       target={{ name: "productId", label: "สินค้า", placeholder: "เลือกสินค้า" }}
       defaultTarget={defaultTarget}
+      scanTargets={products.map(({ id, sku, barcode }) => ({ id, sku, barcode }))}
       options={products.map(({ id, sku, name, quantity, unit }) => ({
         id,
         label: `${sku} ${name} (คงเหลือ ${quantity.toLocaleString("th-TH")} ${unit})`,

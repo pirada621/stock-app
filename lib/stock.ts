@@ -61,18 +61,27 @@ async function decrease(
   }
 }
 
-function move(
+async function record(
+  tx: Prisma.TransactionClient,
   change: typeof increase,
   type: TransactionType,
   { productId, quantity, note, userId }: StockMovement,
 ): Promise<StockResult> {
-  return prisma.$transaction(async (tx): Promise<StockResult> => {
-    const failure = await change(tx, productId, quantity)
-    if (failure) return failure
+  const failure = await change(tx, productId, quantity)
+  if (failure) return failure
 
-    await tx.stockTransaction.create({ data: { productId, quantity, note, userId, type } })
-    return { success: true }
-  })
+  await tx.stockTransaction.create({ data: { productId, quantity, note, userId, type } })
+  return { success: true }
+}
+
+function move(change: typeof increase, type: TransactionType, movement: StockMovement) {
+  return prisma.$transaction((tx) => record(tx, change, type, movement))
+}
+
+// รับเข้าภายใน transaction ของผู้เรียก ใช้ตอนนำเข้าสินค้า ล้มเหลวจะโยนเพื่อให้ย้อนทั้งชุด
+export async function recordStockIn(tx: Prisma.TransactionClient, movement: StockMovement) {
+  const result = await record(tx, increase, TransactionType.IN, movement)
+  if (!result.success) throw new Error(result.message)
 }
 
 export function stockIn(movement: StockMovement) {

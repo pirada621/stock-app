@@ -28,6 +28,7 @@ model Product {
   updatedAt          DateTime  @updatedAt
   // เวลาที่ส่งอีเมลใกล้หมดล่าสุด ว่างเมื่อยอดกลับขึ้นเหนือจุดเตือน
   lowStockNotifiedAt DateTime?
+  barcode            String?   @unique
 
   transactions StockTransaction[]
 }

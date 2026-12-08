@@ -42,6 +42,7 @@ async function EditProduct({ params }: Pick<PageProps<"/products/[id]/edit">, "p
           category: product.category,
           unit: product.unit,
           reorderPoint: String(product.reorderPoint),
+          barcode: product.barcode ?? "",
           price: product.price.toFixed(2),
         }}
         cancelHref={`/products/${product.id}`}

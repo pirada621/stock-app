@@ -105,7 +105,12 @@ async function History({ searchParams }: Pick<PageProps<"/history">, "searchPara
         </div>
       </Form>
 
-      <p className="text-sm text-muted-foreground">พบ {total.toLocaleString("th-TH")} รายการ</p>
+      <div className="flex items-center justify-between gap-2 text-sm">
+        <p className="text-muted-foreground">พบ {total.toLocaleString("th-TH")} รายการ</p>
+        <a href={`/api/export/transactions?${query}`} download className="underline">
+          Export CSV
+        </a>
+      </div>
 
       {rows.length > 0 && (
         <ul className="divide-y rounded-lg border">

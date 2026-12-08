@@ -28,6 +28,17 @@ export default function ProductsPage({ searchParams }: PageProps<"/products">) {
           เพิ่มสินค้า
         </Link>
       </div>
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        <Link href="/products/import" className="underline">
+          นำเข้าจาก CSV
+        </Link>
+        <a href="/api/export/products" download className="underline">
+          Export ยอดคงเหลือ
+        </a>
+        <Link href="/products/labels" className="underline">
+          พิมพ์ป้าย QR ทั้งหมด
+        </Link>
+      </div>
       <Suspense fallback={<p className="text-muted-foreground">กำลังโหลด...</p>}>
         <ProductList searchParams={searchParams} />
       </Suspense>
@@ -47,6 +58,7 @@ async function ProductList({ searchParams }: Pick<PageProps<"/products">, "searc
           OR: [
             { name: { contains: query, mode: "insensitive" } },
             { sku: { contains: query, mode: "insensitive" } },
+            { barcode: query },
           ],
         }
       : undefined,

@@ -68,6 +68,8 @@ describe("คำขอที่ไม่มี session", () => {
       await assert.rejects(stock.stockOutAction({}, movement), toLogin)
       await assert.rejects(stock.adjustStockAction({}, movement), toLogin)
       await assert.rejects(stock.returnStockAction({}, movement), toLogin)
+      const { importProducts } = await import("@/app/products/import/actions")
+      await assert.rejects(importProducts({}, form({ csv: "x" })), toLogin)
 
       const rows = await prisma.product.findMany({
         where: { name: { startsWith: name } },

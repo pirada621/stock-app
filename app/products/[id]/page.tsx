@@ -36,6 +36,7 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[id]">, "para
 
   const rows = [
     ["SKU", product.sku],
+    ["บาร์โค้ด", product.barcode ?? "-"],
     ["หมวดหมู่", product.category],
     ["ยอดคงเหลือ", `${product.quantity.toLocaleString("th-TH")} ${product.unit}`],
     ["จุดเตือนใกล้หมด", `${product.reorderPoint.toLocaleString("th-TH")} ${product.unit}`],
@@ -57,6 +58,9 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[id]">, "para
       </dl>
       <Link href={`/history?product=${product.id}`} className="text-sm underline">
         ดูประวัติความเคลื่อนไหว
+      </Link>
+      <Link href={`/products/labels?product=${product.id}`} className="text-sm underline">
+        พิมพ์ป้าย QR
       </Link>
       <div className="flex flex-wrap gap-2">
         <Link href={`/stock/in?product=${product.id}`} className={buttonVariants({ size: "lg" })}>
