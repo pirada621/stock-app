@@ -1,4 +1,4 @@
-// PostToolUse hook: lint ไฟล์ที่เพิ่งแก้ ห้าม semicolon และรันเทสต์เมื่อแก้โค้ดที่เทสต์ครอบคลุม
+// PostToolUse hook: format และ lint ไฟล์ที่เพิ่งแก้ ห้าม semicolon และรันเทสต์เมื่อแก้โค้ดที่เทสต์ครอบคลุม
 // exit 2 ทำให้ Claude เห็นข้อความใน stderr แล้วแก้ต่อ
 import { spawnSync } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
@@ -26,6 +26,9 @@ function run(label, command, args, options) {
   console.error(`${label} ไม่ผ่านหลังแก้ ${file}\n${output.slice(-4000)}`)
   process.exit(2)
 }
+
+// จัด format ก่อน lint ใช้ค่าจาก .prettierrc และข้ามไฟล์ใน .prettierignore
+run("Prettier", process.execPath, ["node_modules/prettier/bin/prettier.cjs", "--write", file])
 
 run("ESLint", process.execPath, [
   "node_modules/eslint/bin/eslint.js",

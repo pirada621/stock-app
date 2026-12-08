@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# ค่าส่วนตัวของ Claude Code แต่ละเครื่อง
+/.claude/settings.local.json
+
 # MCP config (มี connection string)
 /.mcp.json
 

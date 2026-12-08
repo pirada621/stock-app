@@ -21,6 +21,8 @@ export type StockFormState = {
 
 async function submit(move: typeof stockIn, formData: FormData): Promise<StockFormState> {
   const session = await requireSession()
+  // type ไม่ได้บังคับค่าจริงที่ client ส่งมา
+  if (!(formData instanceof FormData)) return { message: "ข้อมูลที่ส่งมาไม่ถูกต้อง" }
   const values = readStockForm(formData)
   const validation = validateStock(values)
   if (!validation.success) return { errors: validation.errors, values }

@@ -1,6 +1,11 @@
 export const MAX_QUANTITY = 2147483647
 const MAX_NOTE_LENGTH = 500
 
+// id ที่ระบบสร้างเป็นตัวอักษร ตัวเลข ขีดกลาง หรือขีดล่าง ค่ารูปแบบอื่นไม่ต้องส่งถึงฐานข้อมูล
+export function isRecordId(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(value)
+}
+
 export type StockFormValues = { productId: string; quantity: string; note: string }
 export type StockFormErrors = Partial<Record<keyof StockFormValues, string>>
 
@@ -28,7 +33,7 @@ function checkQuantity(value: string) {
 export function validateStock(values: StockFormValues): ValidationResult {
   const errors: StockFormErrors = {}
 
-  if (!values.productId) errors.productId = "กรุณาเลือกสินค้า"
+  if (!isRecordId(values.productId)) errors.productId = "กรุณาเลือกสินค้า"
   const quantityError = checkQuantity(values.quantity)
   if (quantityError) errors.quantity = quantityError
   if (values.note.length > MAX_NOTE_LENGTH) {

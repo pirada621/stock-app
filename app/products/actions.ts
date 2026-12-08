@@ -10,6 +10,7 @@ import {
   type ProductFormValues,
 } from "@/lib/product-validation"
 import { requireSession } from "@/lib/session"
+import { isRecordId } from "@/lib/stock-validation"
 
 // server action ถูกเรียกตรงได้ ทุกตัวต้อง requireSession() ก่อนทำอย่างอื่น
 
@@ -24,7 +25,7 @@ const NOT_FOUND = "ไม่พบสินค้านี้ อาจถูก
 
 // type ไม่ได้บังคับค่าจริง ถ้า id เป็น undefined หรือ object เงื่อนไข where จะโดนสินค้าหลายรายการ
 function isProductId(id: unknown): id is string {
-  return typeof id === "string" && id !== ""
+  return isRecordId(id)
 }
 
 export async function createProduct(

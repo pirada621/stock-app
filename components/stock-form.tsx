@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useLayoutEffect, useState } from "react"
 import type { StockFormState } from "@/app/stock/actions"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -15,7 +15,12 @@ type Props = {
 
 export function StockForm({ action, products, defaultProductId, submitLabel }: Props) {
   const [state, formAction, pending] = useActionState(action, {})
-  const { errors, values, message } = state
+  // cacheComponents ซ่อนหน้าเดิมไว้แทนการ unmount จึงต้องเก็บกวาดข้อความ error ตอนออกจากหน้า
+  // ไม่อย่างนั้นกลับมาแล้วยังเห็นข้อความเก่า ค่าที่กรอกไว้ยังอยู่
+  const [dismissed, setDismissed] = useState<StockFormState>()
+  useLayoutEffect(() => () => setDismissed(state), [state])
+  const { values } = state
+  const { errors, message }: StockFormState = state === dismissed ? {} : state
 
   const errorProps = (field: "productId" | "quantity" | "note") => ({
     id: field,
