@@ -51,7 +51,10 @@ export function UserMenu() {
       )}
       <DropdownMenu>
         <DropdownMenuTrigger render={<Button variant="ghost" aria-label={`เมนูผู้ใช้ ${name}`} />}>
-          <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
+          <span
+            aria-hidden
+            className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
+          >
             {initial(name)}
           </span>
           <span className="hidden max-w-32 truncate sm:inline">{name}</span>

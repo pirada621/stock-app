@@ -26,7 +26,14 @@ describe("คำขอที่ไม่มี session", () => {
 
   before(async () => {
     const product = await prisma.product.create({
-      data: { sku: `TEST-${crypto.randomUUID()}`, name, category: "ทดสอบ", unit: "ชิ้น", price: 1, quantity: 5 },
+      data: {
+        sku: `TEST-${crypto.randomUUID()}`,
+        name,
+        category: "ทดสอบ",
+        unit: "ชิ้น",
+        price: 1,
+        quantity: 5,
+      },
     })
     productId = product.id
   })
@@ -45,7 +52,13 @@ describe("คำขอที่ไม่มี session", () => {
       cookie = value
       const products = await import("@/app/products/actions")
       const stock = await import("@/app/stock/actions")
-      const input = { name: `${name}-ใหม่`, category: "ทดสอบ", unit: "ชิ้น", reorderPoint: "0", price: "1" }
+      const input = {
+        name: `${name}-ใหม่`,
+        category: "ทดสอบ",
+        unit: "ชิ้น",
+        reorderPoint: "0",
+        price: "1",
+      }
       const movement = form({ productId, quantity: "1", note: "" })
 
       await assert.rejects(products.createProduct({}, form(input)), toLogin)

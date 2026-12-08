@@ -20,13 +20,21 @@ export function ResetPasswordForm() {
       {token ? (
         <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4">
           <ErrorMessage message={error} />
-          <Field label="รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)" name="newPassword" type="password" minLength={8} autoComplete="new-password" />
+          <Field
+            label="รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)"
+            name="newPassword"
+            type="password"
+            minLength={8}
+            autoComplete="new-password"
+          />
           <SubmitButton pending={pending} label="บันทึกรหัสผ่านใหม่" pendingLabel="กำลังบันทึก..." />
         </form>
       ) : (
         <ErrorMessage message="ลิงก์ตั้งรหัสผ่านใหม่ไม่ถูกต้องหรือหมดอายุแล้ว กรุณาขอลิงก์ใหม่" />
       )}
-      <Link href="/forgot-password" className="text-sm underline">ขอลิงก์ใหม่</Link>
+      <Link href="/forgot-password" className="text-sm underline">
+        ขอลิงก์ใหม่
+      </Link>
     </AuthCard>
   )
 }

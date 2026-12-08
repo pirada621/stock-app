@@ -12,7 +12,9 @@ let userId = ""
 const revalidated: unknown[][] = []
 
 // จำลองเฉพาะ session และ cache ของ Next ส่วนฐานข้อมูลเป็นของจริง
-mock.module("@/lib/session", { namedExports: { requireSession: async () => ({ user: { id: userId } }) } })
+mock.module("@/lib/session", {
+  namedExports: { requireSession: async () => ({ user: { id: userId } }) },
+})
 mock.module("next/cache", {
   namedExports: { revalidatePath: (...args: unknown[]) => revalidated.push(args) },
 })

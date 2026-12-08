@@ -33,8 +33,19 @@ export function SettingsForms({ name, email }: { name: string; email: string }) 
       <AuthCard as="h2" title="เปลี่ยนรหัสผ่าน">
         <form method="post" onSubmit={password.onSubmit} className="flex flex-col gap-4">
           <ErrorMessage message={password.error} />
-          <Field label="รหัสผ่านปัจจุบัน" name="currentPassword" type="password" autoComplete="current-password" />
-          <Field label="รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)" name="newPassword" type="password" minLength={8} autoComplete="new-password" />
+          <Field
+            label="รหัสผ่านปัจจุบัน"
+            name="currentPassword"
+            type="password"
+            autoComplete="current-password"
+          />
+          <Field
+            label="รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)"
+            name="newPassword"
+            type="password"
+            minLength={8}
+            autoComplete="new-password"
+          />
           <SubmitButton pending={password.pending} label="เปลี่ยนรหัสผ่าน" pendingLabel="กำลังบันทึก..." />
         </form>
       </AuthCard>

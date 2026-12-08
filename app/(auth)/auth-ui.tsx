@@ -3,7 +3,15 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-export function AuthCard({ title, children, as: Heading = "h1" }: { title: string; children: React.ReactNode; as?: "h1" | "h2" }) {
+export function AuthCard({
+  title,
+  children,
+  as: Heading = "h1",
+}: {
+  title: string
+  children: React.ReactNode
+  as?: "h1" | "h2"
+}) {
   return (
     <Card>
       <CardHeader>
@@ -14,7 +22,11 @@ export function AuthCard({ title, children, as: Heading = "h1" }: { title: strin
   )
 }
 
-export function Field({ label, name, ...props }: React.ComponentProps<"input"> & { label: string; name: string }) {
+export function Field({
+  label,
+  name,
+  ...props
+}: React.ComponentProps<"input"> & { label: string; name: string }) {
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={name}>{label}</Label>
@@ -32,7 +44,15 @@ export function ErrorMessage({ message }: { message: string }) {
   )
 }
 
-export function SubmitButton({ pending, label, pendingLabel }: { pending: boolean; label: string; pendingLabel: string }) {
+export function SubmitButton({
+  pending,
+  label,
+  pendingLabel,
+}: {
+  pending: boolean
+  label: string
+  pendingLabel: string
+}) {
   return (
     <Button type="submit" size="lg" disabled={pending}>
       {pending ? pendingLabel : label}

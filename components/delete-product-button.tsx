@@ -41,9 +41,7 @@ export function DeleteProductButton({ id, name }: { id: string; name: string }) 
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>ยืนยันการลบสินค้า</AlertDialogTitle>
-          <AlertDialogDescription>
-            ต้องการลบ “{name}” ใช่หรือไม่ ลบแล้วกู้คืนไม่ได้
-          </AlertDialogDescription>
+          <AlertDialogDescription>ต้องการลบ “{name}” ใช่หรือไม่ ลบแล้วกู้คืนไม่ได้</AlertDialogDescription>
         </AlertDialogHeader>
         {message && (
           <p role="alert" className="text-sm text-destructive">

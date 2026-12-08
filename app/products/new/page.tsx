@@ -11,9 +11,7 @@ export default function NewProductPage() {
   return (
     <>
       <h1 className="text-2xl font-semibold">เพิ่มสินค้า</h1>
-      <p className="text-sm text-muted-foreground">
-        ระบบสร้าง SKU ให้อัตโนมัติ และสินค้าใหม่มียอดคงเหลือ 0
-      </p>
+      <p className="text-sm text-muted-foreground">ระบบสร้าง SKU ให้อัตโนมัติ และสินค้าใหม่มียอดคงเหลือ 0</p>
       <Suspense fallback={<p className="text-muted-foreground">กำลังโหลด...</p>}>
         <NewProductForm />
       </Suspense>

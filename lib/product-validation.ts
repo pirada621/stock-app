@@ -16,8 +16,7 @@ type ProductData = {
 }
 
 type ValidationResult =
-  | { success: true; data: ProductData }
-  | { success: false; errors: ProductFormErrors }
+  { success: true; data: ProductData } | { success: false; errors: ProductFormErrors }
 
 // อ่านเฉพาะฟิลด์ที่แก้ได้ ค่าอื่นที่ส่งมา เช่น sku หรือ quantity ถูกทิ้ง
 export function readProductForm(formData: FormData): ProductFormValues {

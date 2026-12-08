@@ -33,7 +33,10 @@ async function UserList() {
     orderBy: { createdAt: "asc" },
   })
 
-  const dateFormat = new Intl.DateTimeFormat("th-TH", { dateStyle: "medium", timeZone: "Asia/Bangkok" })
+  const dateFormat = new Intl.DateTimeFormat("th-TH", {
+    dateStyle: "medium",
+    timeZone: "Asia/Bangkok",
+  })
 
   return (
     <Table>

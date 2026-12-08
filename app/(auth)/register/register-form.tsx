@@ -19,10 +19,18 @@ export function RegisterForm() {
         <ErrorMessage message={error} />
         <Field label="ชื่อ" name="name" autoComplete="name" />
         <Field label="อีเมล" name="email" type="email" autoComplete="email" />
-        <Field label="รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)" name="password" type="password" minLength={8} autoComplete="new-password" />
+        <Field
+          label="รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)"
+          name="password"
+          type="password"
+          minLength={8}
+          autoComplete="new-password"
+        />
         <SubmitButton pending={pending} label="สมัครสมาชิก" pendingLabel="กำลังสมัคร..." />
       </form>
-      <Link href="/login" className="text-sm underline">มีบัญชีแล้ว เข้าสู่ระบบ</Link>
+      <Link href="/login" className="text-sm underline">
+        มีบัญชีแล้ว เข้าสู่ระบบ
+      </Link>
     </AuthCard>
   )
 }

@@ -16,7 +16,9 @@ export function ForgotPasswordForm() {
   return (
     <AuthCard title="ลืมรหัสผ่าน">
       {sent ? (
-        <p role="status" className="text-sm">หากอีเมลนี้มีบัญชีอยู่ ระบบได้สร้างลิงก์ตั้งรหัสผ่านใหม่ให้แล้ว</p>
+        <p role="status" className="text-sm">
+          หากอีเมลนี้มีบัญชีอยู่ ระบบได้สร้างลิงก์ตั้งรหัสผ่านใหม่ให้แล้ว
+        </p>
       ) : (
         <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4">
           <ErrorMessage message={error} />
@@ -24,7 +26,9 @@ export function ForgotPasswordForm() {
           <SubmitButton pending={pending} label="ขอลิงก์ตั้งรหัสผ่านใหม่" pendingLabel="กำลังส่งคำขอ..." />
         </form>
       )}
-      <Link href="/login" className="text-sm underline">กลับไปเข้าสู่ระบบ</Link>
+      <Link href="/login" className="text-sm underline">
+        กลับไปเข้าสู่ระบบ
+      </Link>
     </AuthCard>
   )
 }

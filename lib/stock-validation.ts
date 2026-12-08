@@ -7,8 +7,7 @@ export type StockFormErrors = Partial<Record<keyof StockFormValues, string>>
 export type StockInput = { productId: string; quantity: number; note: string | null }
 
 type ValidationResult =
-  | { success: true; data: StockInput }
-  | { success: false; errors: StockFormErrors }
+  { success: true; data: StockInput } | { success: false; errors: StockFormErrors }
 
 export function readStockForm(formData: FormData): StockFormValues {
   const read = (field: string) => {

@@ -17,7 +17,11 @@ function Notice() {
         ? "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่"
         : ""
   if (!message) return null
-  return <p role="status" className="text-sm">{message}</p>
+  return (
+    <p role="status" className="text-sm">
+      {message}
+    </p>
+  )
 }
 
 export function LoginForm() {
