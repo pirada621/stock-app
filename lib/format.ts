@@ -4,3 +4,9 @@ export function formatPrice(value: number) {
     maximumFractionDigits: 2,
   })
 }
+
+export const dateTimeFormat = new Intl.DateTimeFormat("th-TH", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Asia/Bangkok",
+})

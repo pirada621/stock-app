@@ -2,7 +2,9 @@ import Link from "next/link"
 import { connection } from "next/server"
 import { Suspense } from "react"
 import { getDashboard } from "@/lib/dashboard"
+import { dateTimeFormat } from "@/lib/format"
 import { requireSession } from "@/lib/session"
+import { formatMovement } from "@/lib/transaction-types"
 
 export default function DashboardPage() {
   return (
@@ -19,12 +21,6 @@ async function Dashboard() {
   await connection()
   await requireSession()
   const { productCount, lowStock, recent } = await getDashboard()
-
-  const dateFormat = new Intl.DateTimeFormat("th-TH", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Bangkok",
-  })
 
   return (
     <>
@@ -77,13 +73,13 @@ async function Dashboard() {
                 <div>
                   <p className="font-medium">{transaction.product.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {dateFormat.format(transaction.createdAt)}
+                    {dateTimeFormat.format(transaction.createdAt)}
                     {transaction.note && ` · ${transaction.note}`}
                   </p>
                 </div>
                 <p className="shrink-0">
-                  {transaction.type === "IN" ? "รับเข้า +" : "เบิก −"}
-                  {transaction.quantity.toLocaleString("th-TH")} {transaction.product.unit}
+                  {formatMovement(transaction.type, transaction.quantity)}{" "}
+                  {transaction.product.unit}
                 </p>
               </li>
             ))}

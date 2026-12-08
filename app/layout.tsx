@@ -27,6 +27,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/products">สินค้า</Link>
               <Link href="/stock/in">รับเข้า</Link>
               <Link href="/stock/out">เบิกจ่าย</Link>
+              <Link href="/stock/return">รับคืน</Link>
+              <Link href="/stock/adjust">ปรับยอด</Link>
               <Link href="/reports">รายงาน</Link>
               <Link href="/users">ผู้ใช้งาน</Link>
               <Link href="/settings">ตั้งค่า</Link>

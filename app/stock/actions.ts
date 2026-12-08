@@ -3,9 +3,11 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { requireSession } from "@/lib/session"
-import { stockIn, stockOut } from "@/lib/stock"
+import { adjustStock, returnStock, stockIn, stockOut, type StockResult } from "@/lib/stock"
 import {
   readStockForm,
+  validateAdjust,
+  validateReturn,
   validateStock,
   type StockFormErrors,
   type StockFormValues,
@@ -19,34 +21,61 @@ export type StockFormState = {
   values?: StockFormValues
 }
 
-async function submit(move: typeof stockIn, formData: FormData): Promise<StockFormState> {
+type Validation<T> = { success: true; data: T } | { success: false; errors: StockFormErrors }
+type MoveResult = { success: true; productId: string } | { success: false; message: string }
+
+async function submit<T>(
+  formData: FormData,
+  validate: (values: StockFormValues) => Validation<T>,
+  move: (data: T, userId: string) => Promise<MoveResult>,
+): Promise<StockFormState> {
   const session = await requireSession()
   // type ไม่ได้บังคับค่าจริงที่ client ส่งมา
   if (!(formData instanceof FormData)) return { message: "ข้อมูลที่ส่งมาไม่ถูกต้อง" }
   const values = readStockForm(formData)
-  const validation = validateStock(values)
+  const validation = validate(values)
   if (!validation.success) return { errors: validation.errors, values }
 
+  let productId: string
   try {
-    const result = await move({ ...validation.data, userId: session.user.id })
+    const result = await move(validation.data, session.user.id)
     if (!result.success) {
       // ยอดบนหน้าจออาจเก่า ให้โหลดใหม่
       revalidatePath("/stock", "layout")
       return { message: result.message, values }
     }
+    productId = result.productId
   } catch (error) {
     console.error(error)
     return { message: "บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง", values }
   }
 
   revalidatePath("/products", "layout")
-  redirect(`/products/${validation.data.productId}`)
+  redirect(`/products/${productId}`)
+}
+
+// รับเข้า เบิก และปรับยอดรู้ productId จากฟอร์มอยู่แล้ว
+function forProduct<T extends { productId: string }>(
+  run: (data: T & { userId: string }) => Promise<StockResult>,
+) {
+  return async (data: T, userId: string): Promise<MoveResult> => {
+    const result = await run({ ...data, userId })
+    return result.success ? { success: true, productId: data.productId } : result
+  }
 }
 
 export async function stockInAction(_state: StockFormState, formData: FormData) {
-  return submit(stockIn, formData)
+  return submit(formData, validateStock, forProduct(stockIn))
 }
 
 export async function stockOutAction(_state: StockFormState, formData: FormData) {
-  return submit(stockOut, formData)
+  return submit(formData, validateStock, forProduct(stockOut))
+}
+
+export async function adjustStockAction(_state: StockFormState, formData: FormData) {
+  return submit(formData, validateAdjust, forProduct(adjustStock))
+}
+
+export async function returnStockAction(_state: StockFormState, formData: FormData) {
+  return submit(formData, validateReturn, (data, userId) => returnStock({ ...data, userId }))
 }

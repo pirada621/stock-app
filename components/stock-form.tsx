@@ -5,15 +5,33 @@ import type { StockFormState } from "@/app/stock/actions"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import type { StockFormValues } from "@/lib/stock-validation"
+
+type Field = keyof StockFormValues
 
 type Props = {
   action: (state: StockFormState, formData: FormData) => Promise<StockFormState>
-  products: { id: string; label: string }[]
-  defaultProductId: string
+  // ช่องเลือกหลัก: สินค้า หรือรายการเบิกที่จะรับคืน
+  target: { name: "productId" | "transactionId"; label: string; placeholder: string }
+  options: { id: string; label: string }[]
+  defaultTarget: string
+  withDirection?: boolean
+  noteLabel?: string
   submitLabel: string
 }
 
-export function StockForm({ action, products, defaultProductId, submitLabel }: Props) {
+const selectClass =
+  "h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+
+export function StockForm({
+  action,
+  target,
+  options,
+  defaultTarget,
+  withDirection,
+  noteLabel = "หมายเหตุ (ไม่บังคับ)",
+  submitLabel,
+}: Props) {
   const [state, formAction, pending] = useActionState(action, {})
   // cacheComponents ซ่อนหน้าเดิมไว้แทนการ unmount จึงต้องเก็บกวาดข้อความ error ตอนออกจากหน้า
   // ไม่อย่างนั้นกลับมาแล้วยังเห็นข้อความเก่า ค่าที่กรอกไว้ยังอยู่
@@ -22,19 +40,21 @@ export function StockForm({ action, products, defaultProductId, submitLabel }: P
   const { values } = state
   const { errors, message }: StockFormState = state === dismissed ? {} : state
 
-  const errorProps = (field: "productId" | "quantity" | "note") => ({
+  const errorProps = (field: Field) => ({
     id: field,
     name: field,
     "aria-invalid": errors?.[field] ? true : undefined,
     "aria-describedby": errors?.[field] ? `${field}-error` : undefined,
   })
 
-  const errorText = (field: "productId" | "quantity" | "note") =>
+  const errorText = (field: Field) =>
     errors?.[field] && (
       <p id={`${field}-error`} className="text-sm text-destructive">
         {errors[field]}
       </p>
     )
+
+  const selected = values?.[target.name] ?? defaultTarget
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
@@ -45,24 +65,41 @@ export function StockForm({ action, products, defaultProductId, submitLabel }: P
       )}
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="productId">สินค้า</Label>
+        <Label htmlFor={target.name}>{target.label}</Label>
         <select
           // select ไม่รับ defaultValue ใหม่หลังฟอร์มถูกล้าง จึงต้องสร้างใหม่ด้วย key
           // key ต้องอยู่ก่อน spread ไม่อย่างนั้น React จะเตือนว่า option ไม่มี key
-          key={values?.productId ?? defaultProductId}
-          {...errorProps("productId")}
-          defaultValue={values?.productId ?? defaultProductId}
-          className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+          key={selected}
+          {...errorProps(target.name)}
+          defaultValue={selected}
+          className={selectClass}
         >
-          <option value="">เลือกสินค้า</option>
-          {products.map((product) => (
-            <option key={product.id} value={product.id}>
-              {product.label}
+          <option value="">{target.placeholder}</option>
+          {options.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.label}
             </option>
           ))}
         </select>
-        {errorText("productId")}
+        {errorText(target.name)}
       </div>
+
+      {withDirection && (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="direction">ปรับยอด</Label>
+          <select
+            key={values?.direction ?? ""}
+            {...errorProps("direction")}
+            defaultValue={values?.direction ?? ""}
+            className={selectClass}
+          >
+            <option value="">เลือกเพิ่มหรือลด</option>
+            <option value="in">เพิ่มยอด (+)</option>
+            <option value="out">ลดยอด (−)</option>
+          </select>
+          {errorText("direction")}
+        </div>
+      )}
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="quantity">จำนวน</Label>
@@ -71,7 +108,7 @@ export function StockForm({ action, products, defaultProductId, submitLabel }: P
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="note">หมายเหตุ (ไม่บังคับ)</Label>
+        <Label htmlFor="note">{noteLabel}</Label>
         <Input {...errorProps("note")} defaultValue={values?.note} />
         {errorText("note")}
       </div>

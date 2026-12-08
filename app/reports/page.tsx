@@ -60,6 +60,8 @@ async function Report({ searchParams }: Pick<PageProps<"/reports">, "searchParam
               <TableHead>สินค้า</TableHead>
               <TableHead className="text-right">รับเข้า</TableHead>
               <TableHead className="text-right">เบิก</TableHead>
+              <TableHead className="text-right">คืน</TableHead>
+              <TableHead className="text-right">ปรับ</TableHead>
               <TableHead className="text-right">คงเหลือ</TableHead>
             </TableRow>
           </TableHeader>
@@ -76,6 +78,8 @@ async function Report({ searchParams }: Pick<PageProps<"/reports">, "searchParam
                 </TableCell>
                 <TableCell className="text-right">{row.received.toLocaleString("th-TH")}</TableCell>
                 <TableCell className="text-right">{row.issued.toLocaleString("th-TH")}</TableCell>
+                <TableCell className="text-right">{row.returned.toLocaleString("th-TH")}</TableCell>
+                <TableCell className="text-right">{row.adjusted.toLocaleString("th-TH")}</TableCell>
                 <TableCell className="text-right">{row.quantity.toLocaleString("th-TH")}</TableCell>
               </TableRow>
             ))}

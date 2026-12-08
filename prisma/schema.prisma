@@ -10,6 +10,9 @@ datasource db {
 enum TransactionType {
   IN
   OUT
+  ADJUST_IN
+  ADJUST_OUT
+  RETURN
 }
 
 model Product {
@@ -28,20 +31,27 @@ model Product {
 }
 
 model StockTransaction {
-  id        String          @id @default(cuid())
-  productId String
-  type      TransactionType
-  quantity  Int
-  note      String?
-  createdAt DateTime        @default(now())
+  id         String          @id @default(cuid())
+  productId  String
+  type       TransactionType
+  quantity   Int
+  note       String?
+  createdAt  DateTime        @default(now())
   // ผู้ทำรายการ ว่างได้เฉพาะรายการที่บันทึกก่อนมีระบบ Auth และข้อมูลตัวอย่าง
-  userId    String?
+  userId     String?
+  // รายการเบิกที่รับคืน มีค่าเฉพาะประเภท RETURN
+  returnOfId String?
 
-  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
-  user    User?   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  product  Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
+  user     User?              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  // NoAction ตรวจตอนจบคำสั่ง ทำให้ seed และเทสต์ลบรายการทั้งชุดในคำสั่งเดียวได้
+  returnOf StockTransaction?  @relation("Return", fields: [returnOfId], references: [id], onDelete: NoAction)
+  returns  StockTransaction[] @relation("Return")
 
   @@index([productId])
   @@index([userId])
+  @@index([returnOfId])
+  @@index([createdAt])
 }
 
 // ตารางของ Better Auth (ชื่อ field ต้องตรงกับที่ไลบรารีใช้)

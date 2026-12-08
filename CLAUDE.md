@@ -70,9 +70,9 @@ prisma7.config.ts     ค่าตั้งของ Prisma CLI
 
 โค้ดที่แก้ยอดสต็อกอยู่ใน `lib/stock.ts` ที่เดียว
 
-1. `Product.quantity` เปลี่ยนได้ผ่าน Stock In / Stock Out เท่านั้น ฟอร์มแก้ไขสินค้าแก้ยอดไม่ได้
+1. `Product.quantity` เปลี่ยนได้ผ่านรับเข้า เบิก ปรับยอด และรับคืนใน `lib/stock.ts` เท่านั้น ทุกครั้งต้องมี `StockTransaction` ฟอร์มแก้ไขสินค้าแก้ยอดไม่ได้
 2. บันทึก `StockTransaction` และแก้ยอดใน `prisma.$transaction` เดียวกัน
-3. Stock Out ต้องใช้ conditional update (`quantity >= จำนวนที่เบิก`) ห้ามอ่านยอดมาเช็คแล้วค่อยเขียน แม้อยู่ใน transaction
+3. Stock Out ต้องใช้ conditional update (`quantity >= จำนวนที่เบิก`) ห้ามอ่านยอดมาเช็คแล้วค่อยเขียน แม้อยู่ใน transaction (ปรับยอดลดใช้กฎเดียวกัน ส่วนรับคืนต้องล็อกแถวสินค้าด้วย update ก่อนรวมยอดที่เคยคืน)
 4. `StockTransaction` เพิ่มได้อย่างเดียว ห้ามแก้และลบ (ยกเว้น seed บนฐานข้อมูลพัฒนา)
 5. ห้ามลบ `Product` ที่มีรายการเคลื่อนไหว (`onDelete: Restrict`) ต้องแสดงข้อความภาษาไทยบอกเหตุผล
 6. `sku` ระบบสร้างให้ (`SKU-1001`, …) ไม่ซ้ำ และแก้ไม่ได้ สินค้าใหม่มียอด 0
