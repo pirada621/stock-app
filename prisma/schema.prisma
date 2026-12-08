@@ -16,16 +16,18 @@ enum TransactionType {
 }
 
 model Product {
-  id           String   @id @default(cuid())
-  sku          String   @unique
-  name         String
-  category     String
-  unit         String
-  quantity     Int      @default(0)
-  reorderPoint Int      @default(0)
-  price        Decimal  @db.Decimal(12, 2)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id                 String    @id @default(cuid())
+  sku                String    @unique
+  name               String
+  category           String
+  unit               String
+  quantity           Int       @default(0)
+  reorderPoint       Int       @default(0)
+  price              Decimal   @db.Decimal(12, 2)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  // เวลาที่ส่งอีเมลใกล้หมดล่าสุด ว่างเมื่อยอดกลับขึ้นเหนือจุดเตือน
+  lowStockNotifiedAt DateTime?
 
   transactions StockTransaction[]
 }

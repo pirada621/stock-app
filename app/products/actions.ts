@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
+import { after } from "next/server"
+import { syncLowStockAlert } from "@/lib/low-stock-alert"
 import { prisma } from "@/lib/prisma"
 import {
   readProductForm,
@@ -78,6 +80,9 @@ export async function updateProduct(
     console.error(error)
     return { message: SAVE_FAILED, values }
   }
+
+  // จุดเตือนอาจถูกลดลง ให้พร้อมแจ้งเตือนรอบใหม่
+  after(() => syncLowStockAlert(id, false))
 
   revalidatePath("/products")
   redirect(`/products/${id}`)

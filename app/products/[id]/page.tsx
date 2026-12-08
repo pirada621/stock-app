@@ -55,6 +55,9 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[id]">, "para
           </div>
         ))}
       </dl>
+      <Link href={`/history?product=${product.id}`} className="text-sm underline">
+        ดูประวัติความเคลื่อนไหว
+      </Link>
       <div className="flex flex-wrap gap-2">
         <Link href={`/stock/in?product=${product.id}`} className={buttonVariants({ size: "lg" })}>
           รับเข้า

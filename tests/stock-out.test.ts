@@ -15,6 +15,7 @@ const revalidated: unknown[][] = []
 mock.module("@/lib/session", {
   namedExports: { requireSession: async () => ({ user: { id: userId } }) },
 })
+mock.module("next/server", { namedExports: { after: () => {} } })
 mock.module("next/cache", {
   namedExports: { revalidatePath: (...args: unknown[]) => revalidated.push(args) },
 })
