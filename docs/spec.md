@@ -126,29 +126,29 @@ Model ข้างบนใช้ใน Phase 1 จากนั้นเพิ�
 ### 3.2 ฟีเจอร์ส่วนขยาย (Phase 6–8)
 
 #### F7. ปรับยอดและรับคืน [Phase 6]
-- [ ] ปรับยอด +/− ต้องระบุเหตุผล และยอดไม่ติดลบ
-- [ ] รับคืนอ้างรายการเบิกเดิม ไม่เกินจำนวนที่เบิกลบที่คืนแล้ว
-- [ ] รายการเดิมแก้และลบไม่ได้
+- [x] ปรับยอด +/− ต้องระบุเหตุผล และยอดไม่ติดลบ
+- [x] รับคืนอ้างรายการเบิกเดิม ไม่เกินจำนวนที่เบิกลบที่คืนแล้ว
+- [x] รายการเดิมแก้และลบไม่ได้
 
 #### F8. ประวัติความเคลื่อนไหวสต็อก [Phase 7]
-- [ ] กรองตามสินค้า ประเภท และช่วงวันที่ได้
-- [ ] แสดงผู้ทำรายการและเวลา
+- [x] กรองตามสินค้า ประเภท และช่วงวันที่ได้
+- [x] แสดงผู้ทำรายการและเวลา
 
 #### F9. แจ้งเตือนทางอีเมล [Phase 7]
-- [ ] ส่งถึงผู้ใช้ทุกคนครั้งเดียวเมื่อยอดข้ามจุดเตือน
-- [ ] อีเมลส่งไม่สำเร็จ ต้องไม่ทำให้รายการสต็อกล้ม
+- [x] ส่งถึงผู้ใช้ทุกคนครั้งเดียวเมื่อยอดข้ามจุดเตือน
+- [x] อีเมลส่งไม่สำเร็จ ต้องไม่ทำให้รายการสต็อกล้ม
 
 #### F10. สแกนบาร์โค้ด/QR [Phase 8]
 - [ ] สแกนด้วยกล้องมือถือหรือเครื่องสแกน USB เพื่อเลือกสินค้าได้
-- [ ] พิมพ์ป้าย QR ของ SKU ได้
+- [x] พิมพ์ป้าย QR ของ SKU ได้
 
 #### F12. Export CSV/Excel [Phase 8]
-- [ ] Export ยอดคงเหลือและประวัติเป็น CSV (UTF-8 BOM) เปิดใน Excel อ่านภาษาไทยได้
+- [x] Export ยอดคงเหลือและประวัติเป็น CSV (UTF-8 BOM) เปิดใน Excel อ่านภาษาไทยได้
 
 #### F13. นำเข้าสินค้าจาก CSV [Phase 8]
-- [ ] แสดง preview และแจ้งแถวที่ผิดก่อนบันทึก
-- [ ] มีแถวผิดแม้แถวเดียว ไม่บันทึกทั้งไฟล์
-- [ ] ยอดตั้งต้นถูกบันทึกเป็นรายการรับเข้า
+- [x] แสดง preview และแจ้งแถวที่ผิดก่อนบันทึก
+- [x] มีแถวผิดแม้แถวเดียว ไม่บันทึกทั้งไฟล์
+- [x] ยอดตั้งต้นถูกบันทึกเป็นรายการรับเข้า
 
 ## 4. แผนการพัฒนา
 
@@ -201,27 +201,27 @@ Model ข้างบนใช้ใน Phase 1 จากนั้นเพิ�
   - [ ] PostgreSQL MCP ใช้บัญชีฐานข้อมูลแบบอ่านอย่างเดียว
   - [ ] GitHub MCP อ่าน token จากตัวแปรแวดล้อม ไม่ commit ลง repo
   - [ ] ทดสอบการเชื่อมต่อทั้งสองตัว
-- [ ] Hooks: lint/format/test อัตโนมัติหลังแก้ไขโค้ด
+- [x] Hooks: lint/format/test อัตโนมัติหลังแก้ไขโค้ด
   - [x] ตั้ง hook ใน `.claude/settings.json`
   - [x] ยืนยันว่า hook รันจริงหลังแก้ไฟล์
 
 ### Phase 4 — Team & Containerization (วันที่ 4)
-- [ ] แชร์ .claude/ config ผ่าน Git ให้ทีมใช้ร่วมกัน
-  - [ ] Commit commands, agents, settings
-  - [ ] ใส่ `.claude/settings.local.json` และ `.env` ใน `.gitignore`
-- [ ] Git workflow: commit message convention, PR template, code review
-  - [ ] กำหนด commit convention
-  - [ ] `.github/pull_request_template.md`
-- [ ] กำหนดขั้นตอน review ก่อน merge
-- [ ] Dockerfile multi-stage build (standalone output)
-  - [ ] ตั้ง `output: "standalone"`
-  - [ ] รันด้วยผู้ใช้ที่ไม่ใช่ root และมี `.dockerignore`
-- [ ] Docker Compose (app + postgres)
-  - [ ] Volume เก็บข้อมูล และ healthcheck ของ postgres
-  - [ ] ขั้นตอนรัน migration
-- [ ] CI ด้วย GitHub Actions: build + push image ไป ghcr.io
-  - [ ] รัน lint และ test ก่อน build
-  - [ ] Tag image ด้วย commit SHA
+- [x] แชร์ .claude/ config ผ่าน Git ให้ทีมใช้ร่วมกัน
+  - [x] Commit commands, agents, settings
+  - [x] ใส่ `.claude/settings.local.json` และ `.env` ใน `.gitignore`
+- [x] Git workflow: commit message convention, PR template, code review
+  - [x] กำหนด commit convention
+  - [x] `.github/pull_request_template.md`
+- [x] กำหนดขั้นตอน review ก่อน merge
+- [x] Dockerfile multi-stage build (standalone output)
+  - [x] ตั้ง `output: "standalone"`
+  - [x] รันด้วยผู้ใช้ที่ไม่ใช่ root และมี `.dockerignore`
+- [x] Docker Compose (app + postgres)
+  - [x] Volume เก็บข้อมูล และ healthcheck ของ postgres
+  - [x] ขั้นตอนรัน migration
+- [x] CI ด้วย GitHub Actions: build + push image ไป ghcr.io
+  - [x] รัน lint และ test ก่อน build
+  - [x] Tag image ด้วย commit SHA
 
 ### Phase 5 — Production (วันที่ 5)
 - [ ] Deploy บน VPS Ubuntu: SSH hardening, UFW firewall
@@ -239,23 +239,23 @@ Model ข้างบนใช้ใน Phase 1 จากนั้นเพิ�
   - [ ] ทดลอง restore จริง
   - [ ] Rollback ด้วย image tag ก่อนหน้า และมีแนวทางสำหรับ migration
 - [ ] Monitoring: health check + alert
-  - [ ] Endpoint `/api/health` ตรวจการต่อฐานข้อมูล
+  - [x] Endpoint `/api/health` ตรวจการต่อฐานข้อมูล
   - [ ] แจ้งเตือนเมื่อระบบล่ม
 
 ### Phase 6 — ปรับยอดและรับคืน
-- [ ] ปรับยอดและรับคืน (F7)
-  - [ ] Migration ตามส่วนขยายของ Data Model
-  - [ ] ฟอร์มและเทสต์ขอบเขตจำนวน
+- [x] ปรับยอดและรับคืน (F7)
+  - [x] Migration ตามส่วนขยายของ Data Model
+  - [x] ฟอร์มและเทสต์ขอบเขตจำนวน
 
 ### Phase 7 — ติดตามและแจ้งเตือน
-- [ ] ประวัติความเคลื่อนไหว (F8)
+- [x] ประวัติความเคลื่อนไหว (F8)
 - [ ] อีเมลแจ้งเตือนใกล้หมด (F9)
   - [ ] เลือกบริการส่งอีเมล (SMTP หรือ Resend) ตั้งตัวแปรแวดล้อม และใช้ส่งลิงก์ตั้งรหัสผ่านใหม่ใน production ด้วย
 
 ### Phase 8 — ส่วนเสริม
 - [ ] สแกนบาร์โค้ด/QR และพิมพ์ป้าย (F10)
-- [ ] Export CSV (F12)
-- [ ] นำเข้าสินค้าจาก CSV (F13)
+- [x] Export CSV (F12)
+- [x] นำเข้าสินค้าจาก CSV (F13)
 
 ## 5. บันทึกการตัดสินใจ (ปรับปรุง 2026-12-05)
 
