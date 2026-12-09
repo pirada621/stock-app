@@ -37,6 +37,8 @@ export function parseImport(text: string): ImportResult {
   }
 
   const header = (table[0] ?? []).map((name) => name.trim())
+  // Excel มักเติมคอลัมน์ว่างท้ายแถว
+  while (header.at(-1) === "") header.pop()
   const unknown = header.filter((name) => !Object.hasOwn(columns, name))
   if (unknown.length > 0) return fail(`ไม่รู้จักคอลัมน์: ${unknown.join(", ")}`)
   if (new Set(header).size !== header.length) return fail("มีชื่อคอลัมน์ซ้ำ")

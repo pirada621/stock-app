@@ -53,6 +53,19 @@ describe("ตรวจไฟล์นำเข้า", () => {
     })
   }
 
+  test("คอลัมน์ว่างท้ายหัวตารางไม่ทำให้ไฟล์ถูกปฏิเสธ", () => {
+    const result = parseImport(`${header},,\nก,ข,ชิ้น,0,1,,,,\n`)
+
+    assert.deepEqual(result.errors, [])
+    assert.equal(result.rows.length, 1)
+  })
+
+  test("ข้อมูลใต้คอลัมน์ที่ไม่มีหัวยังถูกปฏิเสธ", () => {
+    const result = parseImport(`${header},,\nก,ข,ชิ้น,0,1,,,เกิน,\n`)
+
+    assert.deepEqual(result.errors, [{ line: 2, message: "มีข้อมูลเกินจำนวนคอลัมน์" }])
+  })
+
   test("ไฟล์ตัวอย่างที่ให้ดาวน์โหลดผ่านการตรวจ", async () => {
     const { readFile } = await import("node:fs/promises")
     const result = parseImport(await readFile("public/import-template.csv", "utf8"))
