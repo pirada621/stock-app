@@ -26,6 +26,8 @@ export const auth = betterAuth({
     enabled: true,
     // สมัครแล้วให้เข้าสู่ระบบเองที่หน้า login
     autoSignIn: false,
+    // ตั้งรหัสใหม่เพราะบัญชีอาจหลุด จึงต้องเตะ session เดิมออกทั้งหมด
+    revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url }) => {
       if (isMailConfigured()) {
         // ไม่ await เพื่อไม่ให้เวลาตอบหรือ error บอกได้ว่าอีเมลนี้มีบัญชีหรือไม่
