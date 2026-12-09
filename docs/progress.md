@@ -1,6 +1,6 @@
 # ความคืบหน้า StockApp
 
-พักโปรเจกต์เมื่อ 2026-12-09 รายการติ๊กทั้งหมดอยู่ใน [spec.md](spec.md)
+อัปเดตล่าสุด 2026-12-10 รายการติ๊กทั้งหมดอยู่ใน [spec.md](spec.md)
 
 ## สถานะ
 
@@ -14,7 +14,9 @@
 | 7 ประวัติและอีเมล | โค้ดเสร็จ เหลือตั้งค่า SMTP จริง |
 | 8 สแกน QR และ CSV | โค้ดเสร็จ เหลือลองสแกนด้วยมือถือจริง |
 
-งานทั้งหมดอยู่บน branch `phase-2-core-features` (default branch) CI สร้าง image ไปที่ ghcr.io จาก branch นี้
+งานหลักอยู่บน branch `phase-2-core-features` (default branch) CI สร้าง image ไปที่ ghcr.io จาก branch นี้
+
+**ยังไม่ได้รวม:** งานรอบคุณภาพอยู่บน branch `fix/session-revoke-and-import` ยังไม่ได้เปิด PR (ยกเลิก session เมื่อตั้งรหัสผ่านใหม่, ตรวจบาร์โค้ดและหัวตาราง CSV, เทสต์เพิ่ม, ปรับ README และ spec)
 
 ## ที่เหลือ
 
@@ -23,9 +25,17 @@
 3. **กล้องมือถือ:** ลองสแกนบนมือถือจริง ต้องเปิดผ่าน HTTPS จึงทำได้หลัง deploy
 4. **Phase 5:** รันและตรวจ `setup-vps.sh` บน server, Nginx + HTTPS, CD, backup และทดลอง restore, แจ้งเตือนเมื่อระบบล่ม
 
+## ปัญหาที่พบจากการรีวิว ยังไม่ได้แก้
+
+- รับเข้าแล้วมีการเบิกตามทันที อีเมลใกล้หมดอาจไม่ถูกส่ง (`lib/low-stock-alert.ts`)
+- ข้อสงสัย ยังไม่ได้ลอง: นำเข้า CSV ราว 350 KB ขึ้นไปอาจเกินเพดานคำขอตอนยืนยัน (`app/products/import/actions.ts`)
+- หน้ารับคืนดูเฉพาะการเบิก 200 รายการล่าสุด (`lib/returns.ts`)
+- ก่อน deploy: ตัดสินว่าจะยังเปิดให้สมัครสมาชิกได้ทุกคนหรือไม่
+
 ## กลับมาทำต่อ
 
 ```bash
+git switch fix/session-revoke-and-import
 git pull
 pnpm install
 pnpm db:start
