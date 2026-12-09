@@ -1,6 +1,6 @@
 # StockApp: Specification
 
-ระบบคลังสินค้าเบิกจ่าย | ปรับปรุงล่าสุด 2026-12-05
+ระบบคลังสินค้าเบิกจ่าย | ปรับปรุงล่าสุด 2026-12-09
 
 > **ลำดับการทำ:** Phase 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 > Phase 1–5 คือแผนหลัก ระบบ Auth (Phase 2) ต้องเสร็จก่อน deploy ส่วน Phase 6–8 ทำต่อหลังขึ้น production
@@ -65,7 +65,7 @@ enum TransactionType {
 ความสัมพันธ์: `Product` 1 ─ N `StockTransaction`
 
 ### กฎความถูกต้อง
-- `Product.quantity` เปลี่ยนได้ผ่าน Stock In / Stock Out เท่านั้น ฟอร์มแก้ไขสินค้าแก้ยอดไม่ได้
+- `Product.quantity` เปลี่ยนได้ผ่าน Stock In / Stock Out และการปรับยอด/รับคืน (F7) เท่านั้น ฟอร์มแก้ไขสินค้าแก้ยอดไม่ได้
 - การบันทึกรายการและการแก้ยอดอยู่ใน `prisma.$transaction` เดียวกัน
 - Stock Out ใช้ conditional update (`quantity >= จำนวนที่เบิก`) เพื่อกันสองคนเบิกพร้อมกันจนยอดติดลบ การอ่านยอดมาเช็คก่อนแล้วค่อยเขียนไม่พอ แม้อยู่ใน transaction
 - เพิ่ม CHECK constraint `quantity >= 0` ใน migration SQL

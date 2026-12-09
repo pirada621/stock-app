@@ -10,7 +10,10 @@
 ```bash
 pnpm install
 cp .env.example .env        # แล้วใส่ค่าจริง
-pnpm db:start               # ฐานข้อมูลจำลอง (prisma dev)
+# ครั้งแรกเท่านั้น: สร้างฐานข้อมูลจำลอง (prisma dev)
+pnpm prisma dev --name stock-app --db-port 51214 --shadow-db-port 51215 --detach
+pnpm prisma dev ls          # คัดลอก connection string ไปใส่ DATABASE_URL ใน .env
+pnpm db:start               # ครั้งต่อไปใช้คำสั่งนี้เปิดฐานข้อมูลที่สร้างไว้
 pnpm prisma migrate deploy
 pnpm prisma generate
 pnpm db:seed                # ลบข้อมูลทั้งหมด แล้วใส่ข้อมูลตัวอย่าง
@@ -28,12 +31,13 @@ docker compose up -d --build --wait app
 ```
 
 service `migrate` รัน migration และใส่ข้อมูลตัวอย่างเฉพาะตอนที่ยังไม่มีสินค้า
-แอปเปิดที่ http://127.0.0.1:3000
+แอปเปิดที่ http://localhost:3000 (เข้าได้จากเครื่องที่รันเท่านั้น)
 
 ## อีเมล
 
 ใส่ค่า `SMTP_*` ใน `.env` เพื่อส่งอีเมลแจ้งเตือนสินค้าใกล้หมดและลิงก์ตั้งรหัสผ่านใหม่
 ถ้าไม่ใส่ ระบบจะไม่ส่งอีเมล และตอนพัฒนาจะแสดงลิงก์ตั้งรหัสผ่านใน console
+ส่วน production (รวมถึง Docker Compose) หน้าลืมรหัสผ่านยังแจ้งว่าสร้างลิงก์แล้ว แต่ผู้ใช้จะไม่ได้รับลิงก์ มีเพียง error ใน log ของเซิร์ฟเวอร์
 
 ## MCP สำหรับ Claude Code (ไม่บังคับ)
 
